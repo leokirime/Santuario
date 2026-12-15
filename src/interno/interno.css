@@ -303,6 +303,10 @@ input:focus-visible {
 }
 
 .cabecalho--padrao .cabecalho__titulo {
+  /* Só o H1 vai ao eixo 836 px (centro do palco, o mesmo do título de Missões); a descrição fica onde estava. */
+  width: 800px;
+  margin-left: -7px; /* 443 → 436 px */
+  text-align: center;
   font-size: 60px;
 }
 
@@ -328,6 +332,9 @@ input:focus-visible {
 }
 
 .cabecalho--compacto .cabecalho__titulo {
+  width: 800px;
+  margin-left: 18px; /* 418 → 436 px */
+  text-align: center;
   font-size: 52px;
 }
 
