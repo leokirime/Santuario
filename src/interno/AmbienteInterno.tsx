@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import fundoTelasInternas from '../../assets/interno/fundo-telas-internas.webp'
 import ambienteInterno from '../../assets/referencias/ambiente-interno.png'
 import { BarraLateral } from './layout/BarraLateral'
 import { Palco } from './layout/Palco'
@@ -21,6 +22,11 @@ import './interno.css'
 export function AmbienteInterno() {
   const [tela, setTela] = useState<IdTela>(TELA_INICIAL)
 
+  // O fundo das seis telas fica pronto desde a chegada, para a primeira navegação não piscar.
+  useEffect(() => {
+    new Image().src = fundoTelasInternas
+  }, [])
+
   const conteudo: Record<Exclude<IdTela, 'visao-geral'>, ReactNode> = {
     missoes: <Missoes />,
     projetos: <Projetos />,
@@ -42,6 +48,10 @@ export function AmbienteInterno() {
         />
       )}
       <Palco>
+        {/* Fundo oficial das seis telas (1672 × 941, o mesmo tamanho do palco): sem corte, escala ou filtro. */}
+        {tela !== 'visao-geral' && (
+          <img className="tela-interna__fundo" src={fundoTelasInternas} alt="" aria-hidden="true" draggable={false} />
+        )}
         {tela === 'visao-geral' ? (
           <>
             <VisaoGeral aoNavegar={setTela} />

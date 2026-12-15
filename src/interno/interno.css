@@ -4,7 +4,8 @@
    detalhes luminosos. Verde não faz parte da identidade. */
 
 .tela-interna {
-  --fundo: #020814;
+  /* Mesmo tom médio das bordas do cenário usado em index.css e electron/main.ts. */
+  --fundo: #01060f;
   --painel-topo: rgb(10 28 66 / 84%);
   --painel-base: rgb(4 12 32 / 86%);
   --borda: rgb(70 130 240 / 42%);
@@ -22,12 +23,16 @@
   background: var(--fundo);
 }
 
-/* Telas sem o salão ao fundo: o azul-noite dos concepts, sem a arte de cabeçalho (ainda ausente). */
-.tela-interna:not(.tela-interna--salao) {
-  background:
-    radial-gradient(ellipse 60% 45% at 72% 0%, rgb(30 80 200 / 30%), transparent 70%),
-    radial-gradient(ellipse 50% 50% at 8% 100%, rgb(20 60 160 / 26%), transparent 70%),
-    var(--fundo);
+/* O fundo das telas que não são a Visão Geral é a imagem oficial (ver AmbienteInterno.tsx), dentro do
+   palco. Nas janelas que não são 16:9, o que sobra é só o tom escuro das bordas do cenário. */
+.tela-interna__fundo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1672px;
+  height: 941px;
+  pointer-events: none;
+  user-select: none;
 }
 
 .palco {

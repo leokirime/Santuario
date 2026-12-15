@@ -100,12 +100,25 @@ const testesNormais = [
         titulo: document.querySelector('h1')?.textContent?.trim(),
         perfil: document.querySelector('.perfil')?.getAttribute('aria-label') ?? null,
         salao: !!document.querySelector('.tela-interna__cenario'),
+        salaoSrc: document.querySelector('.tela-interna__cenario')?.currentSrc ?? null,
+        fundo: (() => { const i = document.querySelector('.tela-interna__fundo'); if (!i) return null; const r = i.getBoundingClientRect(); return { carregado: i.complete, largura: i.naturalWidth, altura: i.naturalHeight, src: i.currentSrc, proporcao: r.width / r.height } })(),
+        fundoCss: getComputedStyle(document.querySelector('main.tela-interna')).backgroundImage,
         mesmaPagina: window.__marcaDeCarga === 1 && performance.getEntriesByType('navigation').length === window.__navegacoes })`))
       if (r.botoes !== 7) throw new Error(`${tela}: a navegação tem ${r.botoes} itens, esperados 7`)
       if (r.ativos.length !== 1 || r.ativos[0] !== tela) throw new Error(`${tela}: item ativo incorreto: ${r.ativos}`)
       if (r.titulo !== titulos[tela]) throw new Error(`${tela}: título "${r.titulo}", esperado "${titulos[tela]}"`)
       if (!r.mesmaPagina) throw new Error(`${tela}: a página foi recarregada ao navegar`)
       if (r.salao !== (tela === 'visao-geral')) throw new Error(`${tela}: o salão ao fundo deve aparecer só na Visão Geral`)
+      if (tela === 'visao-geral') {
+        if (r.fundo) throw new Error('a Visão Geral não deve usar o fundo das demais telas')
+        if (!/ambiente-interno/.test(r.salaoSrc ?? '')) throw new Error(`a Visão Geral deve manter o salão original: ${r.salaoSrc}`)
+      } else {
+        if (!r.fundo) throw new Error(`${tela}: o fundo oficial não está presente`)
+        if (!/fundo-telas-internas/.test(r.fundo.src)) throw new Error(`${tela}: fundo inesperado: ${r.fundo.src}`)
+        if (!r.fundo.carregado || r.fundo.largura !== 1672 || r.fundo.altura !== 941) throw new Error(`${tela}: fundo não carregado ou com tamanho diferente de 1672 × 941`)
+        if (Math.abs(r.fundo.proporcao - 1672 / 941) > 0.005) throw new Error(`${tela}: fundo distorcido (proporção ${r.fundo.proporcao})`)
+      }
+      if (r.fundoCss !== 'none') throw new Error(`${tela}: o contêiner ainda usa um gradiente de fundo: ${r.fundoCss}`)
       if (tela !== 'visao-geral' && !/Kirime/.test(r.perfil ?? '')) throw new Error(`${tela}: perfil Kirime ausente na sidebar`)
     }
     if (app.eventos.length) throw new Error(`erros no renderer: ${app.eventos.join(' | ')}`)
@@ -160,13 +173,16 @@ const testesNormais = [
     for (const t of ['contextIsolation: true', 'nodeIntegration: false', 'sandbox: true']) if (!main.includes(t)) throw new Error(`main.js sem "${t}"`)
     return { csp: r.csp }
   }],
-  ['T9 integridade dos três arquivos de referência', async () => {
+  ['T9 integridade das três referências e do fundo oficial das telas', async () => {
     const esperado = { 'ambiente-interno.png': 'f5dfae084426447f8e54947fafd872e42b8c218d6377e555300200a3735c6ace', 'portal-externo.png': '91177ebe24a931f0b363e6d8d39ad0cce2b2f6c8fbc915cb30d3e2497eaee1f4', 'transicao-portal-referencia.mp4': 'cb8228eb7646735ed01fc011ffae55d7b12c75689d123889bd3e6a3aa08f7bb7' }
     for (const [nome, h] of Object.entries(esperado)) {
       const dir = path.join(RAIZ, 'assets/referencias')
       const real = createHash('sha256').update(readFileSync(path.join(dir, nome))).digest('hex')
       if (real !== h) throw new Error(`${nome}: hash alterado (${real})`)
     }
+    // Fundo oficial das seis telas internas, incorporado sem reprocessar (1672 × 941).
+    const fundo = createHash('sha256').update(readFileSync(path.join(RAIZ, 'assets/interno/fundo-telas-internas.webp'))).digest('hex')
+    if (fundo !== 'ac68279c7b932682f74c70b4b2965a14258fbe54042a5e5dcddf05e9603cad18') throw new Error(`fundo-telas-internas.webp: hash alterado (${fundo})`)
   }],
 ]
 
