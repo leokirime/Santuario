@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import ambienteInterno from '../assets/referencias/ambiente-interno.png'
 import portalExterno from '../assets/referencias/portal-externo.png'
+import { AmbienteInterno } from './interno/AmbienteInterno'
 import { Travessia } from './travessia/Travessia'
 
 /**
@@ -45,18 +46,7 @@ export function App() {
     return () => window.removeEventListener(EVENTO_SAIDA_TESTE, aoSolicitar)
   }, [sair])
 
-  if (estado === 'interior') {
-    return (
-      <main className="tela-interna">
-        <img
-          className="tela-interna__cenario"
-          src={ambienteInterno}
-          alt="Salão interno do templo, com estátuas de guerreiras, chamas azuis e o portal ao fundo da escadaria"
-          draggable={false}
-        />
-      </main>
-    )
-  }
+  if (estado === 'interior') return <AmbienteInterno />
 
   const emTravessia = estado === 'entrando' || estado === 'saindo'
   return (

@@ -12,7 +12,7 @@ na Issue #15 (3D real).
 parte do estado esperado (a entrada só do `exterior`, a saída só do `interior`), então cliques ou
 eventos repetidos ou fora de hora são ignorados e não há animações simultâneas. Durante `entrando`
 e `saindo` o botão fica desativado e invisível; ao voltar ao `exterior` ele reaparece e uma nova
-entrada funciona normalmente. `interior` é a imagem estática, sem controles.
+entrada funciona normalmente. `interior` é o ambiente interno (`src/interno/`): a Visão Geral e as outras seis telas navegáveis; a travessia termina na Visão Geral, que usa a mesma imagem revelada, e a navegação interna não usa a travessia. Ainda não há controle de saída.
 
 ## Como a saída reaproveita a entrada
 
