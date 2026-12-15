@@ -1,6 +1,6 @@
 # Santuário
 
-> Status: em desenvolvimento. A aplicação exibe a tela externa e, ao clicar em **Acessar o Santuário**, executa a **travessia 3D de entrada** (#16) e chega ao ambiente interno como cena estática. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (decisão de produto pendente); ele só é acionável por um gatilho de teste. O ambiente interno funcional não foi implementado.
+> Status: em desenvolvimento. O **Bloco A** (base estrutural e arquitetura de usuário único) está integrado: a aplicação exibe a tela externa, executa a **travessia 3D de entrada** (#16) ao clicar em **Acessar o Santuário** e chega ao ambiente interno, que tem **sete telas estruturadas e navegáveis**. **As telas ainda não têm funcionalidade**: são a estrutura visual dos concepts, com estados provisórios no lugar dos dados. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (decisão de produto pendente); ele só é acionável por um gatilho de teste.
 
 Santuário é um aplicativo **desktop local de produtividade para Windows**, desenvolvido com React, Vite, TypeScript e Electron, dedicado a organizar tarefas e apoiar sessões de execução. (Valkyria é o nome da assistente pessoal do autor, não do aplicativo.) A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 
@@ -38,7 +38,7 @@ Confirmações já mencionadas:
 - Relógio central em **contagem regressiva**.
 - Indicador de produtividade em **porcentagem derivada do progresso/conclusão das tarefas**.
 
-**Ainda pendente de especificação:** layout exato, módulos internos, regra matemática definitiva da porcentagem, ações do temporizador, navegação e persistência detalhada. Não inventar essas decisões.
+A estrutura visual das sete telas foi implementada no Bloco A (ver [Ambiente interno](#ambiente-interno-1)). **Ainda pendente de especificação:** módulos funcionais internos, regra matemática definitiva da porcentagem, ações do temporizador e persistência detalhada. Não inventar essas decisões.
 
 ## Fluxo conceitual
 
@@ -47,7 +47,7 @@ Tela externa (imagem / botão)
   ↓
 Aproximação cinematográfica + fade e travessia 3D
   ↓
-Ambiente interno (imagem / UI ainda a detalhar)
+Ambiente interno (Visão Geral e demais telas: estrutura, ainda sem funcionalidade)
   ↓
 Efeito inverso de travessia
   ↓
@@ -88,6 +88,8 @@ Ainda não há empacotamento nem instalador.
 assets/referencias/     Imagens e vídeo originais (não editar)
 electron/main.ts        Processo principal do Electron
 src/                    Renderer React
+src/interno/            Ambiente interno (Bloco A): navegação, layout, componentes e telas
+assets/interno/         Recursos gráficos do ambiente interno (fundo das seis telas)
 scripts/dev.mjs         Inicia o Vite e o Electron em desenvolvimento
 index.html              Entrada do renderer
 vite.config.ts          Build do renderer e Content-Security-Policy
@@ -104,21 +106,45 @@ Além disso, o processo principal:
 
 Uma funcionalidade que precise de permissão (como tela cheia ou notificações) deve liberar somente essa permissão, em `electron/main.ts`.
 
+
 ## Ambiente interno
 
-Depois da travessia de entrada, o Santuário abre na **Visão Geral** e permite navegar pelas sete telas (Visão Geral, Missões, Projetos, Agenda, Sessões, Histórico e Configurações) sem recarregar a página. O código fica em `src/interno/`:
+Depois da travessia de entrada, o Santuário abre na **Visão Geral** e permite navegar pelas sete telas (Visão Geral, Missões, Projetos, Agenda, Sessões, Histórico e Configurações) sem recarregar a página.
+
+### O que está implementado (estrutura visual)
+
+- **Navegação** por mouse e teclado: setas (acima/abaixo), Home e End movem o foco entre os destinos; Enter e Espaço ativam. A tela ativa é marcada (`aria-current`). A Visão Geral usa um trilho estreito só com ícones; as outras seis usam a sidebar completa com o bloco do perfil.
+- **Perfil único**: Kirime, tipo Pessoal (`src/interno/perfil.ts`). O bloco do perfil é apenas informativo (não é botão, menu nem seletor); a seta ao lado é ornamental. Não há autenticação, login, contas, convites, permissões nem multiusuário, e nada é guardado em serviço remoto.
+- **Fundos**: a Visão Geral usa [`ambiente-interno.png`](assets/referencias/ambiente-interno.png), o mesmo cenário revelado pela travessia, sem salto na chegada. As outras seis telas usam o fundo oficial [`assets/interno/fundo-telas-internas.webp`](assets/interno/fundo-telas-internas.webp) (1672 × 941, incorporado byte a byte, sem corte, espelhamento ou filtro) atrás da sidebar, dos cabeçalhos e dos cards.
+- **Cabeçalhos**: nas seis telas internas o H1 fica centralizado no eixo de Missões (o centro do palco), entre dois ramos de louro dourados e espelhados, do componente compartilhado `CabecalhoDaPagina`. O `Louros` foi redesenhado (ramo curvo com pares de folhas) por autorização do proprietário; por ser compartilhado, o título da Visão Geral também usa o novo ramo. As descrições continuam à esquerda sob o título.
+- **Componentes reutilizáveis**: painéis, botões, abas, campo de texto, seletor, cartão de indicador, barra de progresso, contêiner de lista, título de seção, marcador de estado provisório, ícones (SVG próprios) e louros.
+- **Travessia 3D preservada**: a entrada termina na Visão Geral e a saída parte do mesmo cenário; `electron/`, a travessia e a segurança do Electron não foram alterados pelo Bloco A.
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `AmbienteInterno.tsx` | Estado de navegação e composição (sidebar + tela ativa) |
-| `navegacao.ts`, `perfil.ts` | As sete telas e o perfil único (tipos e dados puros, testados) |
-| `layout/` | `Palco` (escala o palco de 1672 × 941 à janela), `BarraLateral`, `TrilhoLateral` (Visão Geral), `CabecalhoDaPagina`, `AvisosEPerfil`, `PerfilPessoal` |
-| `componentes/` | `Painel`, `Botao`, `Abas`, `CampoDeTexto`, `Seletor`, `CartaoDeIndicador`, `BarraDeProgresso`, `ContainerDeLista`, `TituloDeSecao`, `EstadoProvisorio`, `Icone`, `Louros` |
+| `AmbienteInterno.tsx` | Estado de navegação e composição (sidebar + tela ativa + fundo) |
+| `navegacao.ts`, `perfil.ts` | As sete telas e o perfil único (dados puros, com testes unitários) |
+| `layout/` | `Palco` (escala o palco de 1672 × 941 à janela), `BarraLateral`, `TrilhoLateral`, `CabecalhoDaPagina`, `AvisosEPerfil`, `PerfilPessoal` |
+| `componentes/` | Componentes visuais reutilizáveis (lista acima) |
 | `telas/` | Estrutura de cada tela, nas posições dos concepts |
 
-Decisões: as telas são compostas nas coordenadas dos concepts e o palco inteiro é ampliado ou reduzido para caber na janela, sem distorção (como as imagens do portal). Onde os concepts mostram dados, a estrutura existe e o lugar é ocupado por um aviso de **estado provisório**; nenhum dado de exemplo é exibido como real. O Santuário tem **um único perfil** (Kirime, Pessoal): não há contas, login, troca de usuário nem permissões, e o perfil da sidebar é só informação.
+As telas são compostas nas coordenadas dos concepts (1672 × 941) e o palco inteiro é ampliado ou reduzido para caber na janela, sem distorção, como as imagens do portal.
 
-`npm run capturas` gera as imagens das sete telas em 1672 × 941 e 1280 × 800 em `.test-results/capturas/`.
+### O que NÃO está implementado
+
+Todo o conteúdo funcional das sete telas: missões, projetos, agenda, sessões, histórico e configurações, temporizador, cálculo de progresso e persistência de dados. **Nada do que aparece nas telas é dado real.** Onde os concepts mostram informações, existe a estrutura e um aviso de **estado provisório** (por exemplo, "Conteúdo ainda não implementado"); os indicadores mostram "—" e a sessão atual mostra `--:--:--`. Os botões de ação (Novo Evento, Nova Missão, Novo Projeto, Iniciar Sessão, Salvar Alterações etc.) e o sino de notificações aparecem **desativados**. O único comportamento além da navegação principal é o atalho do calendário no topo da Visão Geral, que abre a Agenda.
+
+### Pendências (não resolvidas)
+
+- Conteúdo funcional das sete telas e persistência de dados.
+- **Relatórios**: os concepts mostram esse item na sidebar, mas ele não está entre as sete telas e foi omitido; a definição sobre sua inclusão na navegação está pendente. O trilho da Visão Geral mostra 7 destinos, enquanto o concept mostra outros.
+- **Controle definitivo de saída** e **comportamento da saída a partir de outras telas**: hoje a saída 3D parte da imagem do salão, então sair de uma tela que não seja a Visão Geral começa com um corte visual.
+- **Diferenças visuais em relação aos concepts**: tipografia (usam-se fontes do sistema: Palatino Linotype/Georgia e Segoe UI; os arquivos de fonte dos concepts não estão disponíveis); falta a arte da base da sidebar; o fundo da Visão Geral é 16:10 e o concept é 16:9 (o título cai sobre o frontão do templo e aparecem faixas laterais em 16:9); os contadores das abas, o ponto de notificação e os dados não existem; as larguras da sidebar e as geometrias dos cabeçalhos variam entre os concepts e foram aproximadas. Os concepts de Agenda e Projetos não têm louros; eles foram aplicados por determinação do proprietário. O ramo de louro é uma aproximação desenhada à mão em SVG, sem medição de fidelidade ao concept.
+- **Contraste**: o ramo direito do louro e alguns elementos (como o botão desativado "Nova Missão") ficam sobre regiões muito luminosas do fundo oficial, com baixa visibilidade; a arte não foi alterada nem escurecida.
+- **Legibilidade em resoluções menores**: o palco escala por proporção; em 1280 × 800 ele fica a ~77% e o texto pequeno dos concepts (~9 a 11 px) fica pequeno.
+- **Falhas intermitentes dos testes de Electron** quando a janela fica oculta (ver "Janela ocluída" abaixo).
+
+Capturas das sete telas em 1672 × 941 e 1280 × 800 estão no ramo de evidências `evidencias/bloco-a-base-estrutural` (pasta `docs/evidencias/bloco-a/`, somente evidência, não deve ser mesclado). `npm run capturas` as regenera em `.test-results/capturas/`.
 
 ## Testes
 
@@ -126,12 +152,12 @@ Dois níveis, separados de propósito:
 
 | Comando | O que faz | Onde roda |
 | --- | --- | --- |
-| `npm run test:logic` | Lógica pura da travessia (`src/travessia/linha-do-tempo.ts`), sem Electron | qualquer ambiente, inclusive CI |
+| `npm run test:logic` | Lógica pura da travessia (`src/travessia/linha-do-tempo.ts`) e da navegação e do perfil único (`src/interno/navegacao.ts`, `perfil.ts`), sem Electron | qualquer ambiente, inclusive CI |
 | `npm run test:cold-start` | 10 partidas a frio independentes (Electron novo, perfil vazio, clique real, chegada ao interior, encerramento sem processos residuais). `COLD_RUNS=n` muda a quantidade | Windows com sessão gráfica |
 | `npm run test:cycles` | 20 ciclos independentes de interação + entrada, em rodízio de mouse, Enter e Espaço | Windows com sessão gráfica |
 | `npm run test:cleanup` | Teste negativo: falhas durante a inicialização não deixam processo Electron nem perfil temporário | Windows com sessão gráfica |
 | `npm run capturas` | Capturas das sete telas para comparação visual com os concepts | Windows com sessão gráfica |
-| `npm run test:regression` | Suíte funcional: clique, cliques repetidos, teclado, movimento reduzido, WebGL indisponível, navegação do ambiente interno (mouse, teclado, usuário único), entrada → saída → nova entrada, segurança do Electron e hashes das referências e limpeza de processos | Windows com sessão gráfica |
+| `npm run test:regression` | Suíte funcional: clique, cliques repetidos, teclado, movimento reduzido, WebGL indisponível, navegação do ambiente interno (sete telas por mouse e teclado, usuário único, fundo oficial das seis telas, cabeçalhos com louros simétricos e no eixo), entrada → saída → nova entrada, segurança do Electron e hashes das referências e limpeza de processos | Windows com sessão gráfica |
 
 Os testes de Electron compilam o projeto, abrem o build real em `app://santuario/` com um perfil temporário (os dados do usuário não são tocados), controlam o app pelo DevTools Protocol, **sem dependências extras**. Nenhum teste desativa CSP, sandbox, isolamento de contexto ou as restrições de navegação. Cada espera é por estado real da página, não por tempo fixo; uma falha nunca é repetida em silêncio e termina com código diferente de zero. Logs do renderer e do processo principal, o estado da página e uma captura de tela das falhas ficam em `.test-results/falhas/` (ignorado pelo Git); o resumo de cada execução, com os instantes de cada etapa, em `.test-results/*.json`.
 
@@ -141,12 +167,12 @@ Durante a execução, os testes pedem ao Windows (`SetThreadExecutionState`) que
 
 ### Janela ocluída (causa da falha intermitente a frio)
 
-No Windows o Chromium calcula a oclusão das janelas. Se o Electron abre atrás de outra janela, o documento passa a `hidden`, o `requestAnimationFrame` pausa e a travessia só termina quando a janela reaparece: uma entrada de ~4,8 s vira 10 s ou mais, e um teste com limite menor acusa "não chegou ao interior". Isso é comportamento esperado do navegador, não defeito da animação. Os testes passam `--disable-features=CalculateNativeWinOcclusion`, `--disable-backgrounding-occluded-windows` e `--disable-renderer-backgrounding` (flags de ambiente, não de segurança) e **falham com motivo explícito** se mesmo assim a janela ficar oculta. As flags reduzem a ocorrência, mas não a eliminam: em 1 de 60 ciclos de entrada a janela ficou oculta e sem foco aos ~3,9 s mesmo com elas (causa não determinada; compatível com minimização ou outra janela trazida à frente durante o teste). Essa execução é registrada como falha, e uma repetição posterior não a apaga. `E2E_SEM_FLAGS_AMBIENTE=1` remove essas flags, para reproduzir o problema.
+No Windows o Chromium calcula a oclusão das janelas. Se o Electron abre atrás de outra janela, o documento passa a `hidden`, o `requestAnimationFrame` pausa e a travessia só termina quando a janela reaparece: uma entrada de ~4,8 s vira 10 s ou mais, e um teste com limite menor acusa "não chegou ao interior". Isso é comportamento esperado do navegador, não defeito da animação. Os testes passam `--disable-features=CalculateNativeWinOcclusion`, `--disable-backgrounding-occluded-windows` e `--disable-renderer-backgrounding` (flags de ambiente, não de segurança) e **falham com motivo explícito** se mesmo assim a janela ficar oculta. As flags reduzem a ocorrência, mas não a eliminam: em 1 de 60 ciclos de entrada a janela ficou oculta e sem foco aos ~3,9 s mesmo com elas (causa não determinada; compatível com minimização ou outra janela trazida à frente durante o teste). Essa execução é registrada como falha, e uma repetição posterior não a apaga. Durante o Bloco A as falhas voltaram a aparecer, sempre com a janela oculta: ciclos de entrada com 16/20, 18/20, 18/20 e 19/20 aprovados em baterias distintas e a regressão com 13/14 (T7) em duas rodadas, seguidas de 14/14. A `main` sem o código do Bloco A passou 20/20 logo depois, e o T7 isolado passou 6/6, mas isso **não prova** que o código novo seja inocente; a causa continua não resolvida. O script de capturas também falhou uma vez sem causa confirmada. `E2E_SEM_FLAGS_AMBIENTE=1` remove essas flags, para reproduzir o problema.
 
 ### CI
 
-O workflow `.github/workflows/verificacao.yml` roda, em runner remoto, apenas `typecheck`, `build` e `test:logic`. Os testes de Electron não rodam no CI: dependem de uma sessão gráfica do Windows e de WebGL, que não foram verificados em runner remoto. Rode-os localmente antes de abrir PR que mexa em `electron/`, `src/App.tsx` ou `src/travessia/`.
+O workflow `.github/workflows/verificacao.yml` roda, em runner remoto, apenas `typecheck`, `build` e `test:logic`. Os testes de Electron (incluindo as capturas) não rodam no CI: dependem de uma sessão gráfica do Windows e de WebGL, que não foram verificados em runner remoto. Rode-os localmente antes de abrir PR que mexa em `electron/`, `src/App.tsx` ou `src/travessia/`.
 
 ## Estado do projeto
 
-Estão no repositório a documentação, as referências originais, a estrutura técnica e a tela externa. O cenário é exibido inteiro e centralizado, sem distorção; em janelas com proporção diferente da imagem, o espaço restante é um fundo escuro. O botão `Acessar o Santuário` acompanha o cenário, no piso abaixo da escadaria, e responde a mouse e teclado e inicia a travessia de entrada (câmera 3D, energia e fade até a imagem interna; ver `src/travessia/LEIAME.md`). Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.
+Estão no repositório a documentação, as referências originais, a estrutura técnica, a tela externa, a travessia 3D de entrada e a **estrutura visual do ambiente interno** (Bloco A, sete telas navegáveis, sem funcionalidade). O cenário externo é exibido inteiro e centralizado, sem distorção; em janelas com proporção diferente da imagem, o espaço restante é um fundo escuro. O botão `Acessar o Santuário` acompanha o cenário, no piso abaixo da escadaria, e responde a mouse e teclado. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.
