@@ -273,6 +273,10 @@ input:focus-visible {
 }
 
 .cabecalho__titulo {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* texto e louros formam um conjunto simétrico: o texto fica no eixo */
+  gap: 0.22em;
   margin: 0;
   font-family: var(--serifa);
   font-weight: 400;
@@ -306,7 +310,6 @@ input:focus-visible {
   /* Só o H1 vai ao eixo 836 px (centro do palco, o mesmo do título de Missões); a descrição fica onde estava. */
   width: 800px;
   margin-left: -7px; /* 443 → 436 px */
-  text-align: center;
   font-size: 60px;
 }
 
@@ -334,7 +337,6 @@ input:focus-visible {
 .cabecalho--compacto .cabecalho__titulo {
   width: 800px;
   margin-left: 18px; /* 418 → 436 px */
-  text-align: center;
   font-size: 52px;
 }
 
@@ -351,10 +353,13 @@ input:focus-visible {
 }
 
 .cabecalho--centralizado .cabecalho__titulo {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
   font-size: 64px;
+}
+
+/* Os louros do cabeçalho acompanham o tamanho do título (56 px para 64 px em Missões). */
+.cabecalho .louros__ramo {
+  width: 0.5625em;
+  height: 0.875em;
 }
 
 .cabecalho--centralizado .cabecalho__descricao {

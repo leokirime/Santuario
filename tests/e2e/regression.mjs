@@ -103,6 +103,7 @@ const testesNormais = [
         salaoSrc: document.querySelector('.tela-interna__cenario')?.currentSrc ?? null,
         fundo: (() => { const i = document.querySelector('.tela-interna__fundo'); if (!i) return null; const r = i.getBoundingClientRect(); return { carregado: i.complete, largura: i.naturalWidth, altura: i.naturalHeight, src: i.currentSrc, proporcao: r.width / r.height } })(),
         eixoDoTitulo: (() => { const h = document.querySelector('main.tela-interna h1'); const p = document.querySelector('.palco'); if (!h || !p) return null; const a = h.getBoundingClientRect(); const b = p.getBoundingClientRect(); return ((a.left + a.width / 2) - b.left) / (b.width / 1672) })(),
+        louros: (() => { const h = document.querySelector('main.tela-interna h1'); if (!h) return null; const ramos = [...h.querySelectorAll('.louros__ramo')].map((r) => r.getBoundingClientRect()); const tn = [...h.childNodes].find((n) => n.nodeType === 3); if (!tn) return null; const rg = document.createRange(); rg.selectNodeContents(tn); const t = rg.getBoundingClientRect(); const p = document.querySelector('.palco').getBoundingClientRect(); const e = p.width / 1672; return { quantos: ramos.length, tamanhos: ramos.map((r) => [r.width / e, r.height / e]), espEsq: ramos.length === 2 ? (t.left - ramos[0].right) / e : null, espDir: ramos.length === 2 ? (ramos[1].left - t.right) / e : null, dentroDoPalco: ramos.every((r) => r.left >= p.left && r.right <= p.right && r.top >= p.top && r.bottom <= p.bottom), espelhado: [...h.querySelectorAll('.louros__ramo')].map((r) => r.classList.contains('louros__ramo--espelhado')), eixoDoTexto: ((t.left + t.width / 2) - p.left) / e } })(),
         fundoCss: getComputedStyle(document.querySelector('main.tela-interna')).backgroundImage,
         mesmaPagina: window.__marcaDeCarga === 1 && performance.getEntriesByType('navigation').length === window.__navegacoes })`))
       if (r.botoes !== 7) throw new Error(`${tela}: a navegação tem ${r.botoes} itens, esperados 7`)
@@ -120,6 +121,15 @@ const testesNormais = [
         if (Math.abs(r.fundo.proporcao - 1672 / 941) > 0.005) throw new Error(`${tela}: fundo distorcido (proporção ${r.fundo.proporcao})`)
       }
       if (tela !== 'visao-geral' && (r.eixoDoTitulo === null || Math.abs(r.eixoDoTitulo - 836) > 1.5)) throw new Error(`${tela}: H1 fora do eixo central de Missões (836 px): ${r.eixoDoTitulo}`)
+      if (tela !== 'visao-geral') {
+        const l = r.louros
+        if (!l || l.quantos !== 2) throw new Error(`${tela}: o H1 deve ter dois ramos de louro (tem ${l?.quantos})`)
+        if (JSON.stringify(l.espelhado) !== '[false,true]') throw new Error(`${tela}: o ramo direito deve ser o espelho do esquerdo`)
+        if (Math.abs(l.tamanhos[0][0] - l.tamanhos[1][0]) > 0.5 || Math.abs(l.tamanhos[0][1] - l.tamanhos[1][1]) > 0.5) throw new Error(`${tela}: ramos com tamanhos diferentes`)
+        if (Math.abs(l.espEsq - l.espDir) > 1.5) throw new Error(`${tela}: ramos assimétricos (${l.espEsq} × ${l.espDir})`)
+        if (!l.dentroDoPalco) throw new Error(`${tela}: ramo cortado fora do palco`)
+        if (Math.abs(l.eixoDoTexto - 836) > 1.5) throw new Error(`${tela}: texto do H1 fora do eixo (${l.eixoDoTexto})`)
+      }
       if (r.fundoCss !== 'none') throw new Error(`${tela}: o contêiner ainda usa um gradiente de fundo: ${r.fundoCss}`)
       if (tela !== 'visao-geral' && !/Kirime/.test(r.perfil ?? '')) throw new Error(`${tela}: perfil Kirime ausente na sidebar`)
     }
