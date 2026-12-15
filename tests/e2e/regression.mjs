@@ -83,6 +83,64 @@ const testesNormais = [
     if (!app.eventos.some((e) => aviso.test(e))) throw new Error('o aplicativo não passou pelo caminho alternativo esperado')
     return { chegadaMs: ms }
   }],
+  ['T10 ambiente interno: Visão Geral, sete telas e navegação por mouse', async (app) => {
+    await pronto(app)
+    await app.clicarNoBotao()
+    await chegarAoInterior(app)
+    await app.esperar(`document.querySelector('main[data-tela="visao-geral"]') && document.querySelector('.tela-interna__cenario')`, { motivo: 'a travessia não terminou na Visão Geral com o salão ao fundo' })
+    await app.avaliar('window.__marcaDeCarga = 1; window.__navegacoes = performance.getEntriesByType("navigation").length')
+    const telas = ['visao-geral', 'missoes', 'projetos', 'agenda', 'sessoes', 'historico', 'configuracoes']
+    const titulos = { 'visao-geral': 'Santuário', missoes: 'Missões', projetos: 'Projetos', agenda: 'Agenda', sessoes: 'Sessões', historico: 'Histórico', configuracoes: 'Configurações' }
+    for (const tela of telas) {
+      await app.clicarEm(`nav button[data-tela="${tela}"]`)
+      await app.esperar(`document.querySelector('main[data-tela="${tela}"]')`, { limite: 3000, motivo: `o clique não abriu a tela ${tela}` })
+      const r = JSON.parse(await app.avaliar(`JSON.stringify({
+        ativos: [...document.querySelectorAll('nav button[aria-current="page"]')].map((b) => b.dataset.tela),
+        botoes: document.querySelectorAll('nav button[data-tela]').length,
+        titulo: document.querySelector('h1')?.textContent?.trim(),
+        perfil: document.querySelector('.perfil')?.getAttribute('aria-label') ?? null,
+        salao: !!document.querySelector('.tela-interna__cenario'),
+        mesmaPagina: window.__marcaDeCarga === 1 && performance.getEntriesByType('navigation').length === window.__navegacoes })`))
+      if (r.botoes !== 7) throw new Error(`${tela}: a navegação tem ${r.botoes} itens, esperados 7`)
+      if (r.ativos.length !== 1 || r.ativos[0] !== tela) throw new Error(`${tela}: item ativo incorreto: ${r.ativos}`)
+      if (r.titulo !== titulos[tela]) throw new Error(`${tela}: título "${r.titulo}", esperado "${titulos[tela]}"`)
+      if (!r.mesmaPagina) throw new Error(`${tela}: a página foi recarregada ao navegar`)
+      if (r.salao !== (tela === 'visao-geral')) throw new Error(`${tela}: o salão ao fundo deve aparecer só na Visão Geral`)
+      if (tela !== 'visao-geral' && !/Kirime/.test(r.perfil ?? '')) throw new Error(`${tela}: perfil Kirime ausente na sidebar`)
+    }
+    if (app.eventos.length) throw new Error(`erros no renderer: ${app.eventos.join(' | ')}`)
+  }],
+  ['T11 ambiente interno: teclado e usuário único', async (app) => {
+    await pronto(app)
+    await app.clicarNoBotao()
+    await chegarAoInterior(app)
+    await app.esperar(`document.querySelector('main[data-tela="visao-geral"]')`, { motivo: 'Visão Geral' })
+    // Setas movem o foco; Enter e Espaço ativam o item focado.
+    await app.avaliar(`document.querySelector('nav button[data-tela="visao-geral"]').focus()`)
+    await app.teclar('ArrowDown', 'ArrowDown', 40)
+    if ((await app.avaliar('document.activeElement?.dataset.tela')) !== 'missoes') throw new Error('ArrowDown não moveu o foco para Missões')
+    await app.teclar('Enter', 'Enter', 13)
+    await app.esperar(`document.querySelector('main[data-tela="missoes"]')`, { limite: 3000, motivo: 'Enter não abriu Missões' })
+    await app.avaliar(`document.querySelector('nav button[data-tela="projetos"]').focus()`)
+    await app.teclar(' ', 'Space', 32)
+    await app.esperar(`document.querySelector('main[data-tela="projetos"]')`, { limite: 3000, motivo: 'Espaço não abriu Projetos' })
+    await app.avaliar(`document.querySelector('nav button[data-tela="projetos"]').focus()`)
+    await app.teclar('End', 'End', 35)
+    if ((await app.avaliar('document.activeElement?.dataset.tela')) !== 'configuracoes') throw new Error('End não levou o foco a Configurações')
+    await app.teclar('Home', 'Home', 36)
+    if ((await app.avaliar('document.activeElement?.dataset.tela')) !== 'visao-geral') throw new Error('Home não levou o foco à Visão Geral')
+    // Usuário único: o perfil é só informação, sem seletor, menu nem troca de conta.
+    await app.avaliar(`document.querySelector('nav button[data-tela="agenda"]').click()`)
+    await app.esperar(`document.querySelector('main[data-tela="agenda"]')`, { limite: 3000, motivo: 'Agenda' })
+    const u = JSON.parse(await app.avaliar(`JSON.stringify({
+      interativos: document.querySelectorAll('.perfil button, .perfil a, .perfil select, .perfil [role="button"], .perfil [aria-haspopup]').length,
+      nome: document.querySelector('.perfil__nome')?.textContent, legenda: document.querySelector('.perfil__legenda')?.textContent,
+      contas: /trocar de (conta|perfil|usu[aá]rio)|sair da conta|adicionar conta|novo usu[aá]rio|login/i.test(document.body.innerText) })`))
+    if (u.interativos !== 0) throw new Error(`o perfil tem ${u.interativos} controles interativos (deveria ser só informação)`)
+    if (u.nome !== 'Kirime' || u.legenda !== 'Perfil Ativo') throw new Error(`perfil inesperado: ${u.nome} / ${u.legenda}`)
+    if (u.contas) throw new Error('há texto de gerenciamento de contas na interface')
+    if (app.eventos.length) throw new Error(`erros no renderer: ${app.eventos.join(' | ')}`)
+  }],
   ['T8 segurança: isolamento, CSP, protocolo e navegação intactos', async (app) => {
     await pronto(app)
     const r = JSON.parse(await app.avaliar(`JSON.stringify({
@@ -140,11 +198,14 @@ try {
     await app.avaliar(`location.hash = '#teste-saida'`)
     await app.clicarNoBotao()
     await chegarAoInterior(app)
+    await app.clicarEm('nav button[data-tela="missoes"]')
+    await app.esperar(`document.querySelector('main[data-tela="missoes"]')`, { limite: 3000, motivo: 'navegação interna antes da saída' })
     await app.avaliar(`window.dispatchEvent(new Event('santuario:solicitar-saida'))`)
     await app.esperar(`document.querySelector('canvas')`, { limite: 3000, motivo: 'a saída não iniciou a travessia' })
     await app.esperar(`document.querySelectorAll('canvas').length === 0 && !document.querySelector('.tela-interna__cenario') && document.querySelector('button') && !document.querySelector('button').disabled`, { limite: 15000, motivo: 'a saída não voltou a um exterior utilizável' })
     await app.clicarNoBotao()
     await chegarAoInterior(app)
+    await app.esperar(`document.querySelector('main[data-tela="visao-geral"]')`, { limite: 3000, motivo: 'a nova entrada não terminou na Visão Geral' })
   })
 } catch (e) {
   erroDoBuild = e

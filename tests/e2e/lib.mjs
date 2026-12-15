@@ -27,6 +27,21 @@ const FLAGS_PROIBIDAS = ['--no-sandbox', '--disable-web-security', '--disable-si
 // E2E_SEM_FLAGS_AMBIENTE=1 remove essas flags (diagnóstico: reproduz a oclusão e prova que o teste a detecta).
 const FLAGS_DE_AMBIENTE = ['--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding']
 
+let telaAcesa
+/**
+ * Pede ao Windows que a tela e o sistema não entrem em repouso enquanto os testes rodam. Tela
+ * apagada ou ociosa deixa o documento 'hidden' e pausa a animação (mesma causa da oclusão). O pedido
+ * vale só enquanto este processo existir: o auxiliar encerra sozinho quando o Node termina, e nada
+ * muda nas configurações de energia do usuário.
+ */
+function manterTelaAcesa() {
+  if (telaAcesa || process.platform !== 'win32') return
+  const comando = `Add-Type -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);' -Name Energia -Namespace Santuario; [Santuario.Energia]::SetThreadExecutionState(0x80000003) | Out-Null; while (Get-Process -Id ${process.pid} -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }`
+  telaAcesa = spawn('powershell', ['-NoProfile', '-Command', comando], { stdio: 'ignore', windowsHide: true })
+  telaAcesa.unref()
+  process.once('exit', () => { try { telaAcesa.kill() } catch {} })
+}
+
 /** Compila o projeto. `testeSaida` embute o gatilho de teste da saída (apenas build local). */
 export function compilar({ testeSaida = false } = {}) {
   const r = spawnSync('cmd.exe', ['/d', '/s', '/c', 'npm run build'], {
@@ -93,6 +108,7 @@ async function finalizar(ctx, { graciosa }) {
  */
 export async function iniciar({ args = [], limiteDeInicio = 30000, injetarFalha } = {}) {
   for (const a of args) if (FLAGS_PROIBIDAS.includes(a)) throw new Error(`flag proibida nos testes: ${a}`)
+  manterTelaAcesa()
   const perfil = mkdtempSync(path.join(tmpdir(), 'santuario-e2e-'))
   const ctx = { perfil, child: undefined, ws: undefined, porta: undefined, saiuCodigo: undefined }
   try {
@@ -228,7 +244,16 @@ async function montar(ctx, { args, limiteDeInicio, injetarFalha }) {
       throw falhaDe(`${motivo}: não ocorreu em ${limite} ms. Estado: ${JSON.stringify(estado)}`)
     },
 
-    /** Clique real de automação (mouse do navegador) no centro do botão. */
+    /** Clique real de automação (mouse do navegador) no centro do elemento. */
+    async clicarEm(seletor) {
+      const r = await avaliar(`(() => { const b = document.querySelector(${JSON.stringify(seletor)}); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+      if (!r) throw falhaDe(`elemento inexistente no momento do clique: ${seletor}`)
+      await enviar('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r.x, y: r.y })
+      await enviar('Input.dispatchMouseEvent', { type: 'mousePressed', x: r.x, y: r.y, button: 'left', clickCount: 1 })
+      await enviar('Input.dispatchMouseEvent', { type: 'mouseReleased', x: r.x, y: r.y, button: 'left', clickCount: 1 })
+    },
+
+    /** Clique real no botão de entrada (o único botão do exterior). */
     async clicarNoBotao() {
       const r = await avaliar(`(() => { const b = document.querySelector('button'); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
       if (!r) throw falhaDe('botão inexistente no momento do clique')
@@ -238,7 +263,7 @@ async function montar(ctx, { args, limiteDeInicio, injetarFalha }) {
     },
 
     async teclar(key, code, codigoVirtual) {
-      await enviar('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: codigoVirtual, text: key === 'Enter' ? '\r' : key })
+      await enviar('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: codigoVirtual, ...(key === 'Enter' ? { text: '\r' } : key.length === 1 ? { text: key } : {}) })
       await enviar('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: codigoVirtual })
     },
 

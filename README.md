@@ -104,6 +104,22 @@ Além disso, o processo principal:
 
 Uma funcionalidade que precise de permissão (como tela cheia ou notificações) deve liberar somente essa permissão, em `electron/main.ts`.
 
+## Ambiente interno
+
+Depois da travessia de entrada, o Santuário abre na **Visão Geral** e permite navegar pelas sete telas (Visão Geral, Missões, Projetos, Agenda, Sessões, Histórico e Configurações) sem recarregar a página. O código fica em `src/interno/`:
+
+| Pasta | Conteúdo |
+| --- | --- |
+| `AmbienteInterno.tsx` | Estado de navegação e composição (sidebar + tela ativa) |
+| `navegacao.ts`, `perfil.ts` | As sete telas e o perfil único (tipos e dados puros, testados) |
+| `layout/` | `Palco` (escala o palco de 1672 × 941 à janela), `BarraLateral`, `TrilhoLateral` (Visão Geral), `CabecalhoDaPagina`, `AvisosEPerfil`, `PerfilPessoal` |
+| `componentes/` | `Painel`, `Botao`, `Abas`, `CampoDeTexto`, `Seletor`, `CartaoDeIndicador`, `BarraDeProgresso`, `ContainerDeLista`, `TituloDeSecao`, `EstadoProvisorio`, `Icone`, `Louros` |
+| `telas/` | Estrutura de cada tela, nas posições dos concepts |
+
+Decisões: as telas são compostas nas coordenadas dos concepts e o palco inteiro é ampliado ou reduzido para caber na janela, sem distorção (como as imagens do portal). Onde os concepts mostram dados, a estrutura existe e o lugar é ocupado por um aviso de **estado provisório**; nenhum dado de exemplo é exibido como real. O Santuário tem **um único perfil** (Kirime, Pessoal): não há contas, login, troca de usuário nem permissões, e o perfil da sidebar é só informação.
+
+`npm run capturas` gera as imagens das sete telas em 1672 × 941 e 1280 × 800 em `.test-results/capturas/`.
+
 ## Testes
 
 Dois níveis, separados de propósito:
@@ -114,11 +130,14 @@ Dois níveis, separados de propósito:
 | `npm run test:cold-start` | 10 partidas a frio independentes (Electron novo, perfil vazio, clique real, chegada ao interior, encerramento sem processos residuais). `COLD_RUNS=n` muda a quantidade | Windows com sessão gráfica |
 | `npm run test:cycles` | 20 ciclos independentes de interação + entrada, em rodízio de mouse, Enter e Espaço | Windows com sessão gráfica |
 | `npm run test:cleanup` | Teste negativo: falhas durante a inicialização não deixam processo Electron nem perfil temporário | Windows com sessão gráfica |
-| `npm run test:regression` | Suíte funcional: clique, cliques repetidos, teclado, movimento reduzido, WebGL indisponível, entrada → saída → nova entrada, segurança do Electron e hashes das referências e limpeza de processos | Windows com sessão gráfica |
+| `npm run capturas` | Capturas das sete telas para comparação visual com os concepts | Windows com sessão gráfica |
+| `npm run test:regression` | Suíte funcional: clique, cliques repetidos, teclado, movimento reduzido, WebGL indisponível, navegação do ambiente interno (mouse, teclado, usuário único), entrada → saída → nova entrada, segurança do Electron e hashes das referências e limpeza de processos | Windows com sessão gráfica |
 
 Os testes de Electron compilam o projeto, abrem o build real em `app://santuario/` com um perfil temporário (os dados do usuário não são tocados), controlam o app pelo DevTools Protocol, **sem dependências extras**. Nenhum teste desativa CSP, sandbox, isolamento de contexto ou as restrições de navegação. Cada espera é por estado real da página, não por tempo fixo; uma falha nunca é repetida em silêncio e termina com código diferente de zero. Logs do renderer e do processo principal, o estado da página e uma captura de tela das falhas ficam em `.test-results/falhas/` (ignorado pelo Git); o resumo de cada execução, com os instantes de cada etapa, em `.test-results/*.json`.
 
 `npm run test:regression` compila duas vezes: o build normal e, só para o teste de retorno, um build local com `VITE_TESTE_SAIDA=1`, que habilita o gatilho de teste da saída (ver `src/travessia/LEIAME.md`). Ao terminar, o build normal é restaurado, inclusive se algo lançar exceção (`try/finally`), e a suíte confere que o gatilho não ficou no build.
+
+Durante a execução, os testes pedem ao Windows (`SetThreadExecutionState`) que tela e sistema não entrem em repouso; o pedido vale só enquanto o processo de teste existe e não altera as configurações de energia.
 
 ### Janela ocluída (causa da falha intermitente a frio)
 
