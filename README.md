@@ -64,6 +64,8 @@ Tela externa
 - **Stack confirmada:** React + Vite + TypeScript + Electron. Para a futura implementação desktop, adotar isolamento do contexto (`contextIsolation`) e não habilitar Node.js no renderer (`nodeIntegration: false`); usar bridge/IPC mínima somente quando houver necessidade real.
 - A escolha do armazenamento local, ORM e bibliotecas adicionais permanece pendente de necessidade concreta. Até aqui, somente as dependências da stack confirmada foram instaladas.
 - Outras funcionalidades discutidas no conceito anterior *Santuário* não são automaticamente parte do novo escopo.
+- **Escopo oficial de telas:** o Santuário tem exclusivamente **sete telas**: Visão Geral (Dashboard), Missões, Projetos, Agenda, Sessões, Histórico e Configurações. Não há oitava tela nem seção adicional na sidebar, no dashboard, na navegação ou nas configurações.
+- **Regra de desenvolvimento:** implementar somente o que estiver expressamente definido e aprovado pelo proprietário. Os concepts são referências visuais, não autorização para criar telas, módulos, integrações ou comportamentos que apareçam só como elementos ilustrativos; não presumir o comportamento de botões nem antecipar funcionalidades futuras. Informação ausente ou ambígua não se preenche com suposições: registra-se a dúvida para decisão do proprietário.
 
 ## Desenvolvimento
 
@@ -128,7 +130,7 @@ Depois da travessia de entrada, o Santuário abre na **Visão Geral** e permite 
 | `componentes/` | Componentes visuais reutilizáveis (lista acima) |
 | `telas/` | Estrutura de cada tela, nas posições dos concepts |
 
-As telas são compostas nas coordenadas dos concepts (1672 × 941) e o palco inteiro é ampliado ou reduzido para caber na janela, sem distorção, como as imagens do portal.
+Os concepts incluem elementos ilustrativos que não fazem parte do escopo aprovado e não foram implementados. As telas são compostas nas coordenadas dos concepts (1672 × 941) e o palco inteiro é ampliado ou reduzido para caber na janela, sem distorção, como as imagens do portal.
 
 ### O que NÃO está implementado
 
@@ -137,7 +139,6 @@ Todo o conteúdo funcional das sete telas: missões, projetos, agenda, sessões,
 ### Pendências (não resolvidas)
 
 - Conteúdo funcional das sete telas e persistência de dados.
-- **Relatórios**: os concepts mostram esse item na sidebar, mas ele não está entre as sete telas e foi omitido; a definição sobre sua inclusão na navegação está pendente. O trilho da Visão Geral mostra 7 destinos, enquanto o concept mostra outros.
 - **Controle definitivo de saída** e **comportamento da saída a partir de outras telas**: hoje a saída 3D parte da imagem do salão, então sair de uma tela que não seja a Visão Geral começa com um corte visual.
 - **Diferenças visuais em relação aos concepts**: tipografia (usam-se fontes do sistema: Palatino Linotype/Georgia e Segoe UI; os arquivos de fonte dos concepts não estão disponíveis); falta a arte da base da sidebar; o fundo da Visão Geral é 16:10 e o concept é 16:9 (o título cai sobre o frontão do templo e aparecem faixas laterais em 16:9); os contadores das abas, o ponto de notificação e os dados não existem; as larguras da sidebar e as geometrias dos cabeçalhos variam entre os concepts e foram aproximadas. Os concepts de Agenda e Projetos não têm louros; eles foram aplicados por determinação do proprietário. O ramo de louro é uma aproximação desenhada à mão em SVG, sem medição de fidelidade ao concept.
 - **Contraste**: o ramo direito do louro e alguns elementos (como o botão desativado "Nova Missão") ficam sobre regiões muito luminosas do fundo oficial, com baixa visibilidade; a arte não foi alterada nem escurecida.
