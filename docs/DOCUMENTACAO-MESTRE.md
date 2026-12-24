@@ -2,7 +2,7 @@
 
 Consolidação de 24/12/2026 · [README técnico](../README.md) · [Issues](https://github.com/leokirime/Santuario/issues) · [Pull requests](https://github.com/leokirime/Santuario/pulls)
 
-**Ponto de retomada — Agenda.** A semana começa no domingo e termina no sábado. Domingo é o dia de analisar os resultados da semana anterior e organizar a semana que começa. A rotina está definida. A proposta de um resumo automático aos domingos ainda aguarda decisão.
+**Ponto de retomada — Agenda.** A semana começa no domingo e termina no sábado. Domingo é o dia de analisar os resultados da semana anterior e organizar a semana que começa. A revisão automática compara as horas planejadas e realizadas. O usuário define novas metas e dias livres a cada domingo.
 
 ## Como retomar o trabalho
 
@@ -102,6 +102,14 @@ O objetivo aprovado inclui silenciar distrações externas, como mensagens do Wh
 
 **Exemplo de conferência.** Se 7 de setembro cair em uma segunda-feira, omitir o bloco CLT daquele dia. Manter os compromissos pessoais e os prazos existentes. A rotina das demais segundas permanece intacta.
 
+### Revisão e planejamento de domingo
+
+As metas semanais ajudam o usuário a decidir por onde começar e a reduzir a procrastinação. Elas servem de referência para a semana.
+
+1. **Revisar a semana encerrada.** No domingo, o Santuário prepara automaticamente um resumo que compara as metas da semana anterior com o tempo efetivo registrado em Sessões.
+2. **Planejar a nova semana.** O usuário define metas de horas por projeto ou atividade e escolhe os dias que quer deixar livres dessas metas. Por exemplo, pode reservar 8 horas para desenvolvimento e 10 horas para estudos e deixar a sexta-feira livre. Essas escolhas valem para aquela semana.
+3. **Preservar o resultado.** Se a meta de estudos era de 10 horas e o usuário estudou 7, o resumo mostra **10 h planejadas e 7 h realizadas**. A diferença não gera cobrança, penalidade, bloqueio ou entrada no backlog. Nenhuma hora é transferida automaticamente para a semana seguinte.
+
 ## Integrações e dependências
 
 - **Agenda → Projetos e Missões.** Consultar prazos e atrasos na origem. O silêncio durante o foco vale mesmo para uma pendência bloqueante.
@@ -115,7 +123,7 @@ O objetivo aprovado inclui silenciar distrações externas, como mensagens do Wh
 | Categoria | O que falta |
 | --- | --- |
 | Agenda | Decidir repetição semanal e exceções dos blocos pessoais. Definir fonte de feriados e localidade aplicável |
-| Domingo | A proposta de resumo automático com indicadores ainda não foi aprovada. Não criar painel ou tela por inferência |
+| Domingo | A apresentação do resumo automático permanece em aberto. A revisão não pressupõe um painel ou uma tela adicional |
 | Progresso | Recuperar os valores da simulação aprovada. Confirmar o tratamento de conjuntos vazios antes de calcular percentuais |
 | Projetos | Confirmar os limites temporais do backlog e manter adiada a obrigatoriedade de missão já no cadastro do projeto |
 | Sessões | Aguardar o concept visual da meta. Validar a integração externa de silêncio e a restauração das preferências |
