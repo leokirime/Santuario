@@ -1,5 +1,7 @@
 # Santuário
 
+[Documentação mestre](docs/DOCUMENTACAO-MESTRE.md) — consulte as regras aprovadas, as entregas e as pendências antes de planejar ou implementar mudanças.
+
 > Status: em desenvolvimento. O **Bloco A** (base estrutural e arquitetura de usuário único) está integrado: a aplicação exibe a tela externa, executa a **travessia 3D de entrada** (#16) ao clicar em **Acessar o Santuário** e chega ao ambiente interno, que tem **sete telas estruturadas e navegáveis**. **As telas ainda não têm funcionalidade**: são a estrutura visual dos concepts, com estados provisórios no lugar dos dados. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (decisão de produto pendente); ele só é acionável por um gatilho de teste.
 
 Santuário é um aplicativo **desktop local de produtividade para Windows**, desenvolvido com React, Vite, TypeScript e Electron, dedicado a organizar tarefas e apoiar sessões de execução. (Valkyria é o nome da assistente pessoal do autor, não do aplicativo.) A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
