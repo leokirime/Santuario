@@ -2,7 +2,7 @@
 
 [Documentação mestre](docs/DOCUMENTACAO-MESTRE.md) — consulte as regras aprovadas, as entregas e as pendências antes de planejar ou implementar mudanças.
 
-> Status: em desenvolvimento. O **Bloco A** (base estrutural e arquitetura de usuário único) está integrado: a aplicação exibe a tela externa, executa a **travessia 3D de entrada** (#16) ao clicar em **Acessar o Santuário** e chega ao ambiente interno, que tem **sete telas estruturadas e navegáveis**. **As telas ainda não têm funcionalidade**: são a estrutura visual dos concepts, com estados provisórios no lugar dos dados. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (decisão de produto pendente); ele só é acionável por um gatilho de teste.
+> Status: em desenvolvimento. O **Bloco A** (base estrutural e arquitetura de usuário único) está integrado: a aplicação exibe a tela externa, executa a **travessia 3D de entrada** (#16) ao clicar em **Acessar o Santuário** e chega ao ambiente interno, que tem **sete telas estruturadas e navegáveis**. **As telas ainda não têm funcionalidade**: são a estrutura visual dos concepts, com estados provisórios no lugar dos dados. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (controle lateral aguardando concept e implementação); ele só é acionável por um gatilho de teste.
 
 Santuário é um aplicativo **desktop local de produtividade para Windows**, desenvolvido com React, Vite, TypeScript e Electron, dedicado a organizar tarefas e apoiar sessões de execução. (Valkyria é o nome da assistente pessoal do autor, não do aplicativo.) A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 
@@ -29,6 +29,8 @@ Santuário é um aplicativo **desktop local de produtividade para Windows**, des
 - Saída: a mesma linha do tempo percorrida em sentido inverso, retornando ao exterior (motor implementado na #17; o controle de saída na interface ainda não existe).
 - A abordagem de travessia escolhida é **3D real**, conforme a Issue #15 (estudo em `experimental/15-travessia`, mantido como histórico).
 - Referência adicional: https://pin.it/6rEGvZPZq.
+
+A [decisão sobre as travessias](docs/DOCUMENTACAO-MESTRE.md#travessias-cinematográficas) aprova os dois sentidos do portal (4,5 s cada) e a passagem entre Casas em toda troca interna (referência de 5 s). A integração das passagens internas e da saída direta de cada Casa ainda requer implementação e testes.
 
 ### Ambiente interno
 
@@ -141,7 +143,7 @@ Todo o conteúdo funcional das sete telas: missões, projetos, agenda, sessões,
 ### Pendências (não resolvidas)
 
 - Conteúdo funcional das sete telas e persistência de dados.
-- **Controle definitivo de saída** e **comportamento da saída a partir de outras telas**: hoje a saída 3D parte da imagem do salão, então sair de uma tela que não seja a Visão Geral começa com um corte visual.
+- **Integrar o controle lateral conforme o concept e a saída direta da Casa atual.** Na versão existente, hoje a saída 3D parte da imagem do salão, então sair de uma tela que não seja a Visão Geral começa com um corte visual.
 - **Diferenças visuais em relação aos concepts**: tipografia (usam-se fontes do sistema: Palatino Linotype/Georgia e Segoe UI; os arquivos de fonte dos concepts não estão disponíveis); falta a arte da base da sidebar; o fundo da Visão Geral é 16:10 e o concept é 16:9 (o título cai sobre o frontão do templo e aparecem faixas laterais em 16:9); os contadores das abas, o ponto de notificação e os dados não existem; as larguras da sidebar e as geometrias dos cabeçalhos variam entre os concepts e foram aproximadas. Os concepts de Agenda e Projetos não têm louros; eles foram aplicados por determinação do proprietário. O ramo de louro é uma aproximação desenhada à mão em SVG, sem medição de fidelidade ao concept.
 - **Contraste**: o ramo direito do louro e alguns elementos (como o botão desativado "Nova Missão") ficam sobre regiões muito luminosas do fundo oficial, com baixa visibilidade; a arte não foi alterada nem escurecida.
 - **Legibilidade em resoluções menores**: o palco escala por proporção; em 1280 × 800 ele fica a ~77% e o texto pequeno dos concepts (~9 a 11 px) fica pequeno.
