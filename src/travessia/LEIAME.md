@@ -12,7 +12,7 @@ na Issue #15 (3D real).
 parte do estado esperado (a entrada só do `exterior`, a saída só do `interior`), então cliques ou
 eventos repetidos ou fora de hora são ignorados e não há animações simultâneas. Durante `entrando`
 e `saindo` o botão fica desativado e invisível; ao voltar ao `exterior` ele reaparece e uma nova
-entrada funciona normalmente. `interior` é o ambiente interno (`src/interno/`): a Visão Geral e as outras seis telas navegáveis; a travessia termina na Visão Geral, que usa a mesma imagem revelada. A navegação interna usa a travessia entre Casas (`casas/`, ver `docs/travessias-implementacao.md`). A saída parte da Casa atual, com o fundo dela como camada interior. Ainda não há controle de saída.
+entrada funciona normalmente. `interior` é o ambiente interno (`src/interno/`): a Visão Geral e as outras seis telas navegáveis; a travessia termina na Visão Geral, que usa a mesma imagem revelada. A navegação interna usa a travessia entre Casas (`casas/`, ver `docs/travessias-implementacao.md`), aprovada na [decisão de 24/12/2026](../../docs/DOCUMENTACAO-MESTRE.md#travessias-cinematográficas) com referência de 5 s. A saída parte da Casa atual, com o fundo dela como camada interior, sem corte para o salão. Ainda não há controle de saída.
 
 ## Como a saída reaproveita a entrada
 
@@ -21,13 +21,11 @@ entrada funciona normalmente. `interior` é o ambiente interno (`src/interno/`):
 shader corre ao contrário (o turbilhão gira e os traços fluem no sentido inverso). O interior
 começa totalmente visível, idêntico à tela interna estática, e o último quadro 3D equivale à tela
 externa estática. Os mesmos tratamentos valem nos dois sentidos: movimento reduzido, falha ou perda
-do WebGL (esmaecimento de 400 ms) e limpeza de RAF e contexto. `DURACAO_SAIDA_MS` é 4500 ms, como a
-entrada.
+do WebGL (esmaecimento de 400 ms) e limpeza de RAF e contexto. Kirime aprovou a travessia nos dois sentidos em 24/12/2026. Preservar os 4500 ms de `DURACAO_SAIDA_MS` e os 4500 ms da entrada. A saída a partir de cada Casa é verificada pelo cenário T15 de `npm run test:travessias`.
 
 ## Como acionar a saída (somente teste)
 
-O controle de saída definitivo do ambiente interno ainda **não foi definido**; por isso não há
-botão, menu, ícone nem atalho. A saída só é pedida pelo evento `santuario:solicitar-saida` na
+O controle lateral aprovado aguarda o concept e a implementação. Na base atual não há botão de saída em produção. A saída só é pedida pelo evento `santuario:solicitar-saida` na
 janela, e apenas quando o gatilho de teste está habilitado:
 
 * `npm run dev`: sempre habilitado.
