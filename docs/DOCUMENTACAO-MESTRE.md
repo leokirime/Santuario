@@ -2,7 +2,9 @@
 
 Consolidação de 24/12/2026 · [README técnico](../README.md) · [Issues](https://github.com/leokirime/Santuario/issues) · [Pull requests](https://github.com/leokirime/Santuario/pulls)
 
-**Ponto de retomada — Agenda.** A semana começa no domingo e termina no sábado. Domingo é o dia de analisar os resultados da semana anterior e organizar a semana que começa. A revisão automática compara as horas planejadas e realizadas. O usuário define novas metas e dias livres a cada domingo.
+**Prioridade imediata — [Tela Infinita](TELA-INFINITA.md).** Em 24/12/2026, Kirime aprovou a janela imersiva global do Electron. Implementar sobre a base local dos blocos B e C e validar no Windows antes da próxima entrega funcional. Preservar as sete telas, o fechamento normal e as regras de sessão. A travessia entre casas continua em estudo.
+
+**Retomada posterior — Agenda.** A semana começa no domingo e termina no sábado. Domingo é o dia de analisar os resultados da semana anterior e organizar a semana que começa. A revisão automática compara as horas planejadas e realizadas. O usuário define novas metas e dias livres a cada domingo.
 
 ## Como retomar o trabalho
 
@@ -20,6 +22,7 @@ Consolidação de 24/12/2026 · [README técnico](../README.md) · [Issues](http
 | Escopo das telas | Documentado | [#42](https://github.com/leokirime/Santuario/pull/42) · `b0e5678` · sete telas |
 | Bloco B | Regras consolidadas em parte | Entrega funcional sem confirmação na main |
 | Bloco C | Execução local informada por Kirime | Resultado e integração ainda sem confirmação no GitHub |
+| [Tela Infinita](TELA-INFINITA.md) | Aprovada para execução imediata | Janela global do Bloco A. Implementação, testes e evidências pendentes |
 | Agenda e isolamento do foco | Planejamento | Decisões e validações técnicas separadas abaixo |
 | Travessia entre telas internas | Estudo visual | Storyboard e GIF de referência não autorizam implementação |
 
@@ -112,6 +115,7 @@ As metas semanais ajudam o usuário a decidir por onde começar e a reduzir a pr
 
 ## Integrações e dependências
 
+- **Tela Infinita → Electron, interface e Sessões.** A janela sem moldura usa controles sobrepostos, arraste invisível e atalhos F11, ESC e Alt+F4. Durante travessias, ocultar a camada e manter o fechamento seguro. O X fecha a janela pelo fluxo normal de salvamento. A saída pelo portal permanece uma ação distinta. Ver [arquitetura e aceite](TELA-INFINITA.md).
 - **Agenda → Projetos e Missões.** Consultar prazos e atrasos na origem. O silêncio durante o foco vale mesmo para uma pendência bloqueante.
 - **Sessões → Missões → Projetos.** Validar os vínculos antes de iniciar ou trocar o foco. O relógio mede tempo. Os estados das etapas medem avanço.
 - **Histórico → Sessões e conclusões.** Separar o tempo realizado, as entregas concluídas e os cancelamentos. A revisão dominical consulta os resultados da semana anterior.
