@@ -6,6 +6,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gravarDados, lerDados } from './dados.js'
 import { REGISTRAR, REMOVER, decidirInicializacao } from './inicializacao.js'
+import { prepararJanela, registrarPonteDaJanela } from './janela.js'
 import { INTERVALO_DO_BATIMENTO, gravarBatimento, lerBatimento, sessaoEmAndamento } from './sessao.js'
 
 // A URL do Vite só é aceita fora de um aplicativo empacotado.
@@ -41,12 +42,21 @@ function serveRenderer(request: Request) {
   return net.fetch(pathToFileURL(file).href)
 }
 
-/** Só a própria página do Santuário pode usar a ponte. */
+/** Só o frame principal da própria página do Santuário pode usar a ponte. */
 function exigirOrigemDoApp(event: IpcMainInvokeEvent) {
   const url = URL.parse(event.senderFrame?.url ?? '')
   const doBuild = url?.protocol === 'app:' && url.host === rendererHost
   const doDev = devServerUrl !== undefined && url?.origin === new URL(devServerUrl).origin
   if (!doBuild && !doDev) throw new Error('Origem não autorizada.')
+  if (event.senderFrame !== event.sender.mainFrame) throw new Error('Remetente não autorizado.')
+}
+
+/** A janela do Santuário que fez o pedido. */
+function janelaDoPedido(event: IpcMainInvokeEvent) {
+  exigirOrigemDoApp(event)
+  const janela = BrowserWindow.fromWebContents(event.sender)
+  if (!janela) throw new Error('Janela não encontrada.')
+  return janela
 }
 
 /** Identificador da sessão de logon do Windows (muda a cada novo login). */
@@ -123,6 +133,7 @@ function registrarPonte() {
     exigirOrigemDoApp(event)
     return identificarSessao()
   })
+  registrarPonteDaJanela(ipcMain, janelaDoPedido)
 }
 
 /** Aplica o pedido de inicialização com o Windows; devolve true se o processo deve encerrar. */
@@ -146,7 +157,12 @@ function createWindow() {
     title: 'Santuário',
     // Mesmo tom do fundo em src/index.css, para não haver clarão ao abrir.
     backgroundColor: '#01060f',
-    autoHideMenuBar: true,
+    // Tela Infinita: sem moldura nem barra nativas; a janela continua redimensionável e com Snap.
+    frame: false,
+    resizable: true,
+    minimizable: true,
+    maximizable: true,
+    fullscreenable: true,
     show: false,
     webPreferences: {
       contextIsolation: true,
@@ -158,6 +174,9 @@ function createWindow() {
 
   window.once('ready-to-show', () => window.show())
   acompanharFechamento(window)
+  // O menu fica oculto (Alt não o revela), mas seus atalhos padrão continuam valendo.
+  window.setMenuBarVisibility(false)
+  prepararJanela(window)
 
   // O renderer não abre novas janelas nem navega para fora da própria página.
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))

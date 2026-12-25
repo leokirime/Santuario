@@ -283,6 +283,12 @@ async function montar(ctx, { args, limiteDeInicio, injetarFalha }) {
   return app
 }
 
+/** Como o Windows vê a janela no instante (diagnóstico da janela oculta). */
+function janelaNoWindows(pid) {
+  const r = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(import.meta.dirname, 'nativo.ps1')], { input: `${JSON.stringify({ c: 'estado', pid })}\n`, encoding: 'utf8', timeout: 20000 })
+  try { return JSON.parse(r.stdout.trim().split('\n')[0]) } catch { return { erro: r.stderr || 'sem resposta' } }
+}
+
 /** Guarda logs e captura de uma falha em .test-results/falhas/. */
 export async function preservarFalha(nome, erro, app) {
   const dir = path.join(RESULTADOS, 'falhas', `${new Date().toISOString().replaceAll(':', '-')}-${nome}`)
@@ -293,6 +299,7 @@ export async function preservarFalha(nome, erro, app) {
   writeFileSync(path.join(dir, 'renderer.log'), eventos.join('\n'))
   writeFileSync(path.join(dir, 'processo-principal.log'), principal.join(''))
   if (app) {
+    try { writeFileSync(path.join(dir, 'janela-no-windows.json'), JSON.stringify({ instante: new Date().toISOString(), ...janelaNoWindows(app.pid) }, null, 2)) } catch {}
     try { writeFileSync(path.join(dir, 'estado.json'), JSON.stringify({ marcas: app.marcas, instantaneo: await app.instantaneo() }, null, 2)) } catch {}
     try { await app.capturar(path.join(dir, 'captura.png')) } catch {}
   }

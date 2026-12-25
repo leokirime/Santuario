@@ -50,7 +50,7 @@ export function criarSuite(nomeDaSuite, perfil) {
 }
 
 /** Ações de usuário: cliques reais; o preenchimento usa o setter nativo para o React perceber. */
-function ui(app, capturas) {
+export function ui(app, capturas) {
   const texto = () => app.avaliar(`document.querySelector('.palco').innerText`)
   const esperarTexto = (t) => app.esperar(`document.querySelector('.palco').innerText.includes(${JSON.stringify(t)})`, { motivo: `texto "${t}"`, limite: 8000 })
   const botao = async (rotulo, raiz = '.palco') => {

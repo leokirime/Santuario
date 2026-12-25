@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import ambienteInterno from '../assets/referencias/ambiente-interno.png'
 import portalExterno from '../assets/referencias/portal-externo.png'
 import { AmbienteInterno } from './interno/AmbienteInterno'
+import { ControlesDaJanela } from './janela/ControlesDaJanela'
 import { Travessia } from './travessia/Travessia'
 
 /**
@@ -46,10 +47,8 @@ export function App() {
     return () => window.removeEventListener(EVENTO_SAIDA_TESTE, aoSolicitar)
   }, [sair])
 
-  if (estado === 'interior') return <AmbienteInterno />
-
   const emTravessia = estado === 'entrando' || estado === 'saindo'
-  return (
+  const externa = () => (
     <main className="tela-externa">
       <img
         className="tela-externa__cenario"
@@ -69,4 +68,7 @@ export function App() {
       </button>
     </main>
   )
+
+  // Uma única camada de controles da janela para o portal, a travessia e o ambiente interno.
+  return <ControlesDaJanela cinematica={emTravessia}>{estado === 'interior' ? <AmbienteInterno /> : externa()}</ControlesDaJanela>
 }
