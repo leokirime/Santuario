@@ -18,7 +18,7 @@ Usar toda a área interna disponível. Preservar proporções, enquadramento e e
 
 Os controles de minimizar, maximizar ou restaurar e fechar aparecem suavemente ao aproximar o cursor do canto superior direito. Permanecem visíveis durante interação ou foco de teclado e desaparecem ao sair. Usar azul-escuro quase preto, transparência discreta e ícones mínimos, sem verde ou faixa permanente. A camada não deve deslocar o palco nem interceptar cliques quando oculta. Preservar navegação por teclado, nomes acessíveis e preferência de movimento reduzido.
 
-Aplicar uma única camada no portal e no ambiente interno, inclusive Visão Geral, Missões, Projetos, Agenda, Sessões, Histórico e Configurações. A regra alcança telas futuras aprovadas. A menção a Relatórios no pedido de janela não amplia a navegação. Durante a entrada e saída cinematográficas, ocultar controles e desativar a zona de revelação. Preservar Alt+F4 e a saída segura da tela cheia. Aplicar a mesma regra a futuras travessias entre casas quando aprovadas.
+Aplicar uma única camada no portal e no ambiente interno, inclusive Visão Geral, Missões, Projetos, Agenda, Sessões, Histórico e Configurações. A regra alcança telas futuras aprovadas. A menção a Relatórios no pedido de janela não amplia a navegação. Durante a entrada e a saída pelo portal e em toda [travessia entre Casas](DOCUMENTACAO-MESTRE.md#travessias-cinematográficas), ocultar os controles e desativar a zona de revelação. Preservar Alt+F4 e a saída segura da tela cheia. Restaurar a revelação após a chegada ou recuperação de falha.
 
 F11 alterna tela cheia. ESC sai da tela cheia e conserva sua função normal fora dela. Distinguir maximização de tela cheia. Preservar atalhos nativos compatíveis. Fechar pelo X segue o fluxo normal de fechamento da janela, inclusive salvamento da sessão. O controle de saída pelo portal é independente.
 
@@ -38,7 +38,7 @@ F11 alterna tela cheia. ESC sai da tela cheia e conserva sua função normal for
 | Mouse e teclado | Revelação, ocultação, foco e cliques sem conflito nas sete telas e no portal. Arraste e redimensionamento funcionam |
 | Estados da janela | Minimizar, maximizar, restaurar, F11 e ESC funcionam. Ícone acompanha o estado real. Barra de tarefas acessível fora da tela cheia |
 | Fechamento | X e Alt+F4 encerram normalmente, inclusive com sessão ativa. Dados salvos uma única vez e sem restauração indevida |
-| Cinemáticas | Controles invisíveis na entrada e na saída. Fechamento seguro e ciclo completo de saída e nova entrada (T7) |
+| Cinemáticas | Controles invisíveis nos dois sentidos do portal e em todas as trocas internas. Fechamento seguro e ciclo completo de saída e nova entrada (T7) |
 | Sessões | Relógio contínuo ao minimizar, restaurar, redimensionar e trocar de modo. Sem duplicação de trechos ou perda de estado |
 | Windows | Conferir 1280 × 800, 1672 × 941 e 1920 × 1080, escalas de 100%, 125% e 150% conforme disponibilidade. Identificar testes simulados e lacunas |
 | Regressão | Tipos, build, lógica, B, C, regressão completa, partida a frio, ciclos e limpeza. Guardar tentativas e falhas com visibilidade e foco |
