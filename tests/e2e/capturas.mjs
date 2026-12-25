@@ -20,7 +20,7 @@ for (const [largura, altura] of TAMANHOS) {
     for (const [i, tela] of TELAS.entries()) {
       if (i > 0) {
         await app.avaliar(`document.querySelector('button[data-tela="${tela}"]').click()`)
-        await app.esperar(`document.querySelector('main[data-tela="${tela}"]')`, { motivo: `tela ${tela}` })
+        await app.chegar(tela, { limite: 15000 })
       }
       await new Promise((r) => setTimeout(r, 250))
       const arquivo = path.join(dir, `${String(i + 1).padStart(2, '0')}-${tela}-${largura}x${altura}.png`)

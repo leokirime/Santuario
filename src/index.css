@@ -112,3 +112,103 @@ body {
   position: fixed;
   inset: 0;
 }
+
+/* Saída: surge sobre a Casa atual (a interface se desfaz no fundo), sem corte. */
+.tela-externa--saida {
+  z-index: 60;
+  animation: surgir 350ms ease-in both;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Tela Infinita ---------- */
+
+/* Faixa invisível do topo que move a janela. Vem antes do conteúdo no documento, para os elementos
+   marcados como não arrastáveis a recortarem. Deixa livre o canto dos controles. */
+.janela-arraste {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 220px;
+  height: 32px;
+  app-region: drag;
+  user-select: none;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+label,
+summary,
+[role='dialog'] {
+  app-region: no-drag;
+}
+
+/* Sobrepostos, fora do palco escalado: não ocupam espaço nem deslocam nada. Invisíveis não recebem
+   o mouse, mas continuam alcançáveis pelo teclado. Terminam a 25 px do topo para não cobrir os
+   botões dos cabeçalhos, que começam a 26 px no palco. */
+.janela-controles {
+  position: fixed;
+  top: 1px;
+  right: 2px;
+  z-index: 100;
+  display: flex;
+  border-radius: 8px;
+  background: rgb(2 8 22 / 82%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+  app-region: no-drag;
+}
+
+.janela-controles[hidden] {
+  display: none;
+}
+
+.janela-controles[data-revelados='true'],
+.janela-controles:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.janela-controles button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #dbe8ff;
+  cursor: pointer;
+}
+
+.janela-controles button:hover {
+  background: rgb(43 130 255 / 30%);
+}
+
+.janela-controles button:focus-visible {
+  outline: 2px solid #a9ccff;
+  outline-offset: -2px;
+}
+
+.janela-controles svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .janela-controles {
+    transition: none;
+  }
+}

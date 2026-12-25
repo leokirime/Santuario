@@ -2,7 +2,7 @@
 
 [Documentação mestre](docs/DOCUMENTACAO-MESTRE.md) — consulte as regras aprovadas, as entregas e as pendências antes de planejar ou implementar mudanças.
 
-> Status: em desenvolvimento. O **Bloco A** (base estrutural e arquitetura de usuário único) está integrado: a aplicação exibe a tela externa, executa a **travessia 3D de entrada** (#16) ao clicar em **Acessar o Santuário** e chega ao ambiente interno, que tem **sete telas estruturadas e navegáveis**. **As telas ainda não têm funcionalidade**: são a estrutura visual dos concepts, com estados provisórios no lugar dos dados. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (controle lateral aguardando concept e implementação); ele só é acionável por um gatilho de teste.
+> Status: em desenvolvimento; o aplicativo não está finalizado nem pronto para distribuição. Estão implementados, com dados locais, a base estrutural (**Bloco A**), as regras de projetos, missões e etapas (**Bloco B**, ver [`docs/bloco-b.md`](docs/bloco-b.md)), as sessões de produtividade (**Bloco C**, ver [`docs/bloco-c.md`](docs/bloco-c.md)), a [Tela Infinita](docs/tela-infinita-implementacao.md) e as [travessias entre Casas](docs/travessias-implementacao.md). O motor da **saída 3D** (#17) parte da Casa atual, mas ainda não há controle de saída na interface (controle lateral aguardando concept e implementação); ele só é acionável por um gatilho de teste.
 
 Santuário é um aplicativo **desktop local de produtividade para Windows**, desenvolvido com React, Vite, TypeScript e Electron, dedicado a organizar tarefas e apoiar sessões de execução. (Valkyria é o nome da assistente pessoal do autor, não do aplicativo.) A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 
@@ -30,7 +30,7 @@ Santuário é um aplicativo **desktop local de produtividade para Windows**, des
 - A abordagem de travessia escolhida é **3D real**, conforme a Issue #15 (estudo em `experimental/15-travessia`, mantido como histórico).
 - Referência adicional: https://pin.it/6rEGvZPZq.
 
-A [decisão sobre as travessias](docs/DOCUMENTACAO-MESTRE.md#travessias-cinematográficas) aprova os dois sentidos do portal (4,5 s cada) e a passagem entre Casas em toda troca interna (referência de 5 s). A integração das passagens internas e da saída direta de cada Casa ainda requer implementação e testes.
+A [decisão sobre as travessias](docs/DOCUMENTACAO-MESTRE.md#travessias-cinematográficas) aprova os dois sentidos do portal (4,5 s cada) e a passagem entre Casas em toda troca interna (referência de 5 s). A passagem entre Casas e a saída direta de cada Casa estão implementadas (ver [Travessias entre Casas](#travessias-entre-casas)); a fidelidade visual ainda aguarda avaliação definitiva.
 
 ### Ambiente interno
 
@@ -51,7 +51,7 @@ Tela externa (imagem / botão)
   ↓
 Aproximação cinematográfica + fade e travessia 3D
   ↓
-Ambiente interno (Visão Geral e demais telas: estrutura, ainda sem funcionalidade)
+Ambiente interno (Visão Geral e demais telas)
   ↓
 Efeito inverso de travessia
   ↓
@@ -94,6 +94,8 @@ Ainda não há empacotamento nem instalador.
 assets/referencias/     Imagens e vídeo originais (não editar)
 electron/main.ts        Processo principal do Electron
 src/                    Renderer React
+src/dominio/            Regras de negócio (Blocos B e C), sem dependência de interface
+src/janela/             Tela Infinita: controles e área de arraste da janela
 src/interno/            Ambiente interno (Bloco A): navegação, layout, componentes e telas
 assets/interno/         Recursos gráficos do ambiente interno (fundo das seis telas)
 scripts/dev.mjs         Inicia o Vite e o Electron em desenvolvimento
@@ -102,7 +104,7 @@ vite.config.ts          Build do renderer e Content-Security-Policy
 tsconfig.*.json         Configurações TypeScript por ambiente
 ```
 
-O renderer roda isolado (`contextIsolation`, `sandbox` e `nodeIntegration: false`). Não há preload, porque nada exige acesso privilegiado por enquanto.
+O renderer roda isolado (`contextIsolation`, `sandbox` e `nodeIntegration: false`). O preload expõe somente ler e gravar os dados locais, identificar a sessão do Windows e a execução atual, avisar do fechamento e controlar a própria janela (minimizar, maximizar, restaurar, fechar e tela cheia).
 
 Além disso, o processo principal:
 
@@ -136,14 +138,27 @@ Depois da travessia de entrada, o Santuário abre na **Visão Geral** e permite 
 
 Os concepts incluem elementos ilustrativos que não fazem parte do escopo aprovado e não foram implementados. As telas são compostas nas coordenadas dos concepts (1672 × 941) e o palco inteiro é ampliado ou reduzido para caber na janela, sem distorção, como as imagens do portal.
 
-### O que NÃO está implementado
+### Funcionalidades (Bloco B)
 
-Todo o conteúdo funcional das sete telas: missões, projetos, agenda, sessões, histórico e configurações, temporizador, cálculo de progresso e persistência de dados. **Nada do que aparece nas telas é dado real.** Onde os concepts mostram informações, existe a estrutura e um aviso de **estado provisório** (por exemplo, "Conteúdo ainda não implementado"); os indicadores mostram "—" e a sessão atual mostra `--:--:--`. Os botões de ação (Novo Evento, Nova Missão, Novo Projeto, Iniciar Sessão, Salvar Alterações etc.) e o sino de notificações aparecem **desativados**. O único comportamento além da navegação principal é o atalho do calendário no topo da Visão Geral, que abre a Agenda.
+Projetos, missões e etapas com pesos, prioridades, prazos, bloqueio por atraso, reabertura, exclusão, Histórico, resumo inicial e persistência local: ver [`docs/bloco-b.md`](docs/bloco-b.md), inclusive as interpretações a confirmar. Continuam sem função: eventos da Agenda, Configurações, busca, filtros e o sino de notificações.
+
+### Sessões (Bloco C)
+
+Cronômetro contínuo por sessão, vinculado a missão e etapa, com troca confirmada, cadastro rápido de missão, restauração após queda, resumo do dia e calendário de foco no Histórico: ver [`docs/bloco-c.md`](docs/bloco-c.md), inclusive as interpretações a confirmar.
+
+### Travessias entre Casas
+
+Cada tela é uma Casa: toda troca passa por uma travessia 3D de 5 s (salão, colunas, escadaria, templo de destino). Detalhes, limites e diferenças em relação à referência: [`docs/travessias-implementacao.md`](docs/travessias-implementacao.md).
+
+### Tela Infinita (janela sem moldura)
+
+A janela não tem moldura nem barra de título nativas: os controles aparecem ao levar o cursor ao canto superior direito, a faixa superior move a janela, F11 alterna a tela cheia e ESC sai dela. Arquitetura, testes e limitações em [`docs/tela-infinita-implementacao.md`](docs/tela-infinita-implementacao.md). Aprovação visual parcial; ajustes estéticos adiados.
 
 ### Pendências (não resolvidas)
 
-- Conteúdo funcional das sete telas e persistência de dados.
-- **Integrar o controle lateral conforme o concept e a saída direta da Casa atual.** Na versão existente, hoje a saída 3D parte da imagem do salão, então sair de uma tela que não seja a Visão Geral começa com um corte visual.
+- Eventos da Agenda, Configurações e os demais elementos ainda sem função; decisões listadas em [`docs/bloco-b.md`](docs/bloco-b.md) e [`docs/bloco-c.md`](docs/bloco-c.md).
+- **Controle definitivo de saída**: integrar o controle lateral conforme o concept. A saída já parte da Casa atual; hoje só um gatilho de teste a aciona.
+- **Travessias entre Casas**: aprovação conceitual; a fidelidade visual aguarda avaliação definitiva.
 - **Diferenças visuais em relação aos concepts**: tipografia (usam-se fontes do sistema: Palatino Linotype/Georgia e Segoe UI; os arquivos de fonte dos concepts não estão disponíveis); falta a arte da base da sidebar; o fundo da Visão Geral é 16:10 e o concept é 16:9 (o título cai sobre o frontão do templo e aparecem faixas laterais em 16:9); os contadores das abas, o ponto de notificação e os dados não existem; as larguras da sidebar e as geometrias dos cabeçalhos variam entre os concepts e foram aproximadas. Os concepts de Agenda e Projetos não têm louros; eles foram aplicados por determinação do proprietário. O ramo de louro é uma aproximação desenhada à mão em SVG, sem medição de fidelidade ao concept.
 - **Contraste**: o ramo direito do louro e alguns elementos (como o botão desativado "Nova Missão") ficam sobre regiões muito luminosas do fundo oficial, com baixa visibilidade; a arte não foi alterada nem escurecida.
 - **Legibilidade em resoluções menores**: o palco escala por proporção; em 1280 × 800 ele fica a ~77% e o texto pequeno dos concepts (~9 a 11 px) fica pequeno.
@@ -157,7 +172,11 @@ Dois níveis, separados de propósito:
 
 | Comando | O que faz | Onde roda |
 | --- | --- | --- |
-| `npm run test:logic` | Lógica pura da travessia (`src/travessia/linha-do-tempo.ts`) e da navegação e do perfil único (`src/interno/navegacao.ts`, `perfil.ts`), sem Electron | qualquer ambiente, inclusive CI |
+| `npm run test:logic` | Regras de negócio (`src/dominio/`), gravação em disco, lógica pura da travessia (`src/travessia/linha-do-tempo.ts`) e da navegação e do perfil único (`src/interno/navegacao.ts`, `perfil.ts`), sem Electron | qualquer ambiente, inclusive CI |
+| `npm run test:bloco-b` | Regras do Bloco B no aplicativo real: cadastro, bloqueio, reabertura, exclusão, persistência entre partidas, resumo único por sessão e instância única | Windows com sessão gráfica |
+| `npm run test:bloco-c` | Sessões no aplicativo real: início vinculado, navegação, janela minimizada, troca, cadastro rápido, queda forçada, restauração, fechamento, calendário e meia-noite | Windows com sessão gráfica |
+| `npm run test:janela` | Tela Infinita (J1–J22) na janela real, com mouse e teclado do Windows. **Não use o computador durante a execução**; a suíte espera ele ficar parado para começar | Windows com sessão gráfica |
+| `npm run test:travessias` | Travessias entre Casas no aplicativo real: 42 combinações, durações, repetição, teclado, sessão, janela, contingências, recursos e memória, portal. Os itens N usam o teclado do Windows | Windows com sessão gráfica |
 | `npm run test:cold-start` | 10 partidas a frio independentes (Electron novo, perfil vazio, clique real, chegada ao interior, encerramento sem processos residuais). `COLD_RUNS=n` muda a quantidade | Windows com sessão gráfica |
 | `npm run test:cycles` | 20 ciclos independentes de interação + entrada, em rodízio de mouse, Enter e Espaço | Windows com sessão gráfica |
 | `npm run test:cleanup` | Teste negativo: falhas durante a inicialização não deixam processo Electron nem perfil temporário | Windows com sessão gráfica |
@@ -180,4 +199,4 @@ O workflow `.github/workflows/verificacao.yml` roda, em runner remoto, apenas `t
 
 ## Estado do projeto
 
-Estão no repositório a documentação, as referências originais, a estrutura técnica, a tela externa, a travessia 3D de entrada e a **estrutura visual do ambiente interno** (Bloco A, sete telas navegáveis, sem funcionalidade). O cenário externo é exibido inteiro e centralizado, sem distorção; em janelas com proporção diferente da imagem, o espaço restante é um fundo escuro. O botão `Acessar o Santuário` acompanha o cenário, no piso abaixo da escadaria, e responde a mouse e teclado. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.
+Estão no repositório a documentação, as referências originais, a estrutura técnica, a tela externa, a travessia 3D de entrada e a **ambiente interno** (Bloco A, sete telas navegáveis) , as **regras de projetos e missões** (Bloco B) e as **sessões de produtividade** (Bloco C). O cenário externo é exibido inteiro e centralizado, sem distorção; em janelas com proporção diferente da imagem, o espaço restante é um fundo escuro. O botão `Acessar o Santuário` acompanha o cenário, no piso abaixo da escadaria, e responde a mouse e teclado. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.

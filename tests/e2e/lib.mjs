@@ -13,6 +13,8 @@ import electronPath from 'electron'
 export const RAIZ = path.resolve(import.meta.dirname, '../..')
 export const RESULTADOS = path.join(RAIZ, '.test-results')
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+/** Duração aprovada da travessia entre Casas: somada aos limites de quem espera uma troca de tela. */
+export const TRAVESSIA_MS = 5000
 const agora = () => performance.now()
 
 /** Flags proibidas: os testes não podem enfraquecer a segurança do aplicativo. */
@@ -97,6 +99,7 @@ async function finalizar(ctx, { graciosa }) {
     for (const pid of restos) spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'])
     await sleep(300)
   }
+  if (ctx.manterPerfil) return { limpo, detalhes, eraVivo, codigoDeSaida: ctx.saiuCodigo }
   try { rmSync(ctx.perfil, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }) } catch (e) { limpo = false; detalhes.push(`perfil temporário não removido: ${e.code}`) }
   if (existsSync(ctx.perfil)) { limpo = false; detalhes.push('perfil temporário ainda existe') }
   return { limpo, detalhes, eraVivo, codigoDeSaida: ctx.saiuCodigo }
@@ -106,11 +109,14 @@ async function finalizar(ctx, { graciosa }) {
  * Inicia o Electron em partida a frio (perfil novo e vazio) e conecta o DevTools Protocol.
  * `marcas` registra os instantes (ms desde o início) de cada etapa.
  */
-export async function iniciar({ args = [], limiteDeInicio = 30000, injetarFalha } = {}) {
+/** `perfil` reutiliza uma pasta entre partidas (teste de persistência); quem a passou a remove. */
+export async function iniciar({ args = [], limiteDeInicio = 30000, injetarFalha, perfil: reutilizado } = {}) {
   for (const a of args) if (FLAGS_PROIBIDAS.includes(a)) throw new Error(`flag proibida nos testes: ${a}`)
   manterTelaAcesa()
-  const perfil = mkdtempSync(path.join(tmpdir(), 'santuario-e2e-'))
-  const ctx = { perfil, child: undefined, ws: undefined, porta: undefined, saiuCodigo: undefined }
+  const perfil = reutilizado ?? mkdtempSync(path.join(tmpdir(), 'santuario-e2e-'))
+  // Sobras de uma partida anterior no mesmo perfil.
+  if (reutilizado) rmSync(path.join(perfil, 'DevToolsActivePort'), { force: true })
+  const ctx = { manterPerfil: Boolean(reutilizado), perfil, child: undefined, ws: undefined, porta: undefined, saiuCodigo: undefined }
   try {
     return await montar(ctx, { args, limiteDeInicio, injetarFalha })
   } catch (e) {
@@ -220,6 +226,7 @@ async function montar(ctx, { args, limiteDeInicio, injetarFalha }) {
     enviar,
     avaliar,
     get saiuCodigo() { return ctx.saiuCodigo },
+    get pid() { return ctx.child.pid },
 
     /** true se o documento ficou oculto (janela ocluída/minimizada) em algum momento. */
     ocultoAlgumaVez: () => avaliar(`window.__vis.some(([, v]) => v !== 'visible')`),
@@ -242,6 +249,11 @@ async function montar(ctx, { args, limiteDeInicio, injetarFalha }) {
       }
       const estado = await app.instantaneo()
       throw falhaDe(`${motivo}: não ocorreu em ${limite} ms. Estado: ${JSON.stringify(estado)}`)
+    },
+
+    /** Espera a troca de tela terminar: destino montado e travessia desfeita. `limite` é o prazo além dos 5 s. */
+    chegar(tela, { limite = 3000, motivo = `chegada a ${tela}` } = {}) {
+      return app.esperar(`document.querySelector('main[data-tela="${tela}"]') && !document.querySelector('.casas')`, { limite: limite + TRAVESSIA_MS, motivo })
     },
 
     /** Clique real de automação (mouse do navegador) no centro do elemento. */
@@ -278,6 +290,12 @@ async function montar(ctx, { args, limiteDeInicio, injetarFalha }) {
   return app
 }
 
+/** Como o Windows vê a janela no instante (diagnóstico da janela oculta). */
+function janelaNoWindows(pid) {
+  const r = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(import.meta.dirname, 'nativo.ps1')], { input: `${JSON.stringify({ c: 'estado', pid })}\n`, encoding: 'utf8', timeout: 20000 })
+  try { return JSON.parse(r.stdout.trim().split('\n')[0]) } catch { return { erro: r.stderr || 'sem resposta' } }
+}
+
 /** Guarda logs e captura de uma falha em .test-results/falhas/. */
 export async function preservarFalha(nome, erro, app) {
   const dir = path.join(RESULTADOS, 'falhas', `${new Date().toISOString().replaceAll(':', '-')}-${nome}`)
@@ -288,6 +306,7 @@ export async function preservarFalha(nome, erro, app) {
   writeFileSync(path.join(dir, 'renderer.log'), eventos.join('\n'))
   writeFileSync(path.join(dir, 'processo-principal.log'), principal.join(''))
   if (app) {
+    try { writeFileSync(path.join(dir, 'janela-no-windows.json'), JSON.stringify({ instante: new Date().toISOString(), ...janelaNoWindows(app.pid) }, null, 2)) } catch {}
     try { writeFileSync(path.join(dir, 'estado.json'), JSON.stringify({ marcas: app.marcas, instantaneo: await app.instantaneo() }, null, 2)) } catch {}
     try { await app.capturar(path.join(dir, 'captura.png')) } catch {}
   }

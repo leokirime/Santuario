@@ -1,3 +1,6 @@
+import { ROTULO_DA_SITUACAO } from '../../dominio/calculos.ts'
+import { prazosEmDestaque } from '../../dominio/consultas.ts'
+import { dataDe, formatarData, somarDias } from '../../dominio/datas.ts'
 import { Abas } from '../componentes/Abas'
 import { Botao, INDISPONIVEL } from '../componentes/Botao'
 import { CartaoDeIndicador } from '../componentes/CartaoDeIndicador'
@@ -5,10 +8,22 @@ import { ContainerDeLista } from '../componentes/ContainerDeLista'
 import { EstadoProvisorio } from '../componentes/EstadoProvisorio'
 import { Painel } from '../componentes/Painel'
 import { Seletor } from '../componentes/Seletor'
+import { Selo } from '../componentes/Selo'
+import { useDados } from '../dados/contexto.ts'
 import { CabecalhoDaPagina } from '../layout/CabecalhoDaPagina'
 
-/** Agenda (concept "Agenda"): estrutura da tela; criar e exibir eventos é trabalho futuro. */
+const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+
+/** Agenda (concept "Agenda"): mostra os prazos das pendências; criar eventos é trabalho futuro. */
 export function Agenda() {
+  const { dados, agora } = useDados()
+  const hoje = dataDe(agora)
+  const semana = Array.from({ length: 7 }, (_, i) => somarDias(hoje, i))
+  const prazos = [
+    ...dados.projetos.filter((p) => !p.concluidoEm).map((p) => ({ id: p.id, prazo: p.prazo, nome: `Projeto ${p.nome}` })),
+    ...dados.projetos.flatMap((p) => p.missoes.filter((m) => !m.concluidaEm).map((m) => ({ id: m.id, prazo: m.prazo, nome: `Missão ${m.nome}` }))),
+  ]
+  const destaques = prazosEmDestaque(dados, agora)
   return (
     <>
       <CabecalhoDaPagina
@@ -43,13 +58,41 @@ export function Agenda() {
       </div>
 
       <Painel rotulo="Calendário semanal" posicao={{ x: 234, y: 305, largura: 1054, altura: 425 }}>
-        <EstadoProvisorio texto="Grade semanal ainda não implementada" />
+        <div className="semana">
+          {semana.map((data, i) => (
+            <section key={data} aria-label={formatarData(data)}>
+              <h3>
+                {i === 0 ? 'Hoje' : DIAS[new Date(`${data}T12:00:00`).getDay()]} <small>{formatarData(data).slice(0, 5)}</small>
+              </h3>
+              <ul className="itens">
+                {prazos
+                  .filter((x) => x.prazo === data)
+                  .map((x) => (
+                    <li key={x.id}>{x.nome}</li>
+                  ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </Painel>
       <Painel titulo="Detalhes do evento" icone="calendario" posicao={{ x: 1303, y: 305, largura: 352, altura: 430 }}>
         <EstadoProvisorio texto="Selecione um evento (ainda não implementado)" />
       </Painel>
-      <Painel titulo="Próximos Eventos" icone="calendario" posicao={{ x: 236, y: 752, largura: 630, altura: 160 }}>
-        <ContainerDeLista rotulo="Próximos eventos" />
+      <Painel titulo="Prazos em destaque" icone="calendario" posicao={{ x: 236, y: 752, largura: 630, altura: 160 }}>
+        {destaques.length ? (
+          <ul className="itens" aria-label="Prazos em destaque">
+            {destaques.map((i) => (
+              <li key={i.id}>
+                <span>
+                  {i.tipo === 'projeto' ? 'Projeto' : 'Missão'} {i.nome} · {formatarData(i.prazo)}
+                </span>
+                <Selo situacao={i.situacao} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="vazio">{ROTULO_DA_SITUACAO['no-prazo']}: nada vencendo ou atrasado.</p>
+        )}
       </Painel>
       <Painel titulo="Planejamento da Semana" icone="alvo" posicao={{ x: 887, y: 752, largura: 770, altura: 160 }}>
         <ContainerDeLista rotulo="Planejamento da semana" />

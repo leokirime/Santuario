@@ -6,6 +6,9 @@ export function criarContexto(canvas: HTMLCanvasElement, opcoes?: WebGLContextAt
   return gl
 }
 
+/** Cabeçalho comum a todos os sombreadores (o cache do navegador casa pelo texto completo). */
+export const fonteCompleta = (fonte: string) => `#version 300 es\nprecision highp float;\n${fonte}`
+
 export function criarPrograma(gl: WebGL2RenderingContext, vertice: string, fragmento: string) {
   const programa = gl.createProgram()
   for (const [tipo, fonte] of [
@@ -13,7 +16,7 @@ export function criarPrograma(gl: WebGL2RenderingContext, vertice: string, fragm
     [gl.FRAGMENT_SHADER, fragmento],
   ] as const) {
     const s = gl.createShader(tipo)!
-    gl.shaderSource(s, `#version 300 es\nprecision highp float;\n${fonte}`)
+    gl.shaderSource(s, fonteCompleta(fonte))
     gl.compileShader(s)
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'erro')
     gl.attachShader(programa, s)
