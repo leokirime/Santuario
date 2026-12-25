@@ -21,7 +21,10 @@
     "test:regression": "node tests/e2e/regression.mjs",
     "test:logic": "node --test \"tests/unit/*.test.mjs\"",
     "test:cleanup": "node tests/e2e/limpeza.mjs",
-    "capturas": "node tests/e2e/capturas.mjs"
+    "capturas": "node tests/e2e/capturas.mjs",
+    "inicializacao:ativar": "npm run build && electron . --registrar-inicializacao",
+    "inicializacao:desativar": "electron . --remover-inicializacao",
+    "test:bloco-b": "node tests/e2e/bloco-b.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

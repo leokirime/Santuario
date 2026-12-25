@@ -1,6 +1,10 @@
-import { app, BrowserWindow, net, protocol, session } from 'electron'
+import { app, BrowserWindow, ipcMain, net, protocol, session, type IpcMainInvokeEvent } from 'electron'
+import { execFile } from 'node:child_process'
+import { uptime } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { gravarDados, lerDados } from './dados.js'
+import { REGISTRAR, REMOVER, decidirInicializacao } from './inicializacao.js'
 
 // A URL do Vite só é aceita fora de um aplicativo empacotado.
 const devServerUrl = app.isPackaged ? undefined : parseDevServerUrl(process.env.VITE_DEV_SERVER_URL)
@@ -35,6 +39,58 @@ function serveRenderer(request: Request) {
   return net.fetch(pathToFileURL(file).href)
 }
 
+/** Só a própria página do Santuário pode usar a ponte. */
+function exigirOrigemDoApp(event: IpcMainInvokeEvent) {
+  const url = URL.parse(event.senderFrame?.url ?? '')
+  const doBuild = url?.protocol === 'app:' && url.host === rendererHost
+  const doDev = devServerUrl !== undefined && url?.origin === new URL(devServerUrl).origin
+  if (!doBuild && !doDev) throw new Error('Origem não autorizada.')
+}
+
+/** Identificador da sessão de logon do Windows (muda a cada novo login). */
+let sessaoDoWindows: Promise<string> | undefined
+function identificarSessao() {
+  sessaoDoWindows ??= new Promise((resolver) => {
+    const whoami = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'whoami.exe')
+    execFile(whoami, ['/logonid'], { windowsHide: true }, (erro, saida) => {
+      const id = saida?.trim()
+      // Sem o identificador, usa o instante da inicialização do computador.
+      resolver(!erro && id ? id : `boot-${Math.round((Date.now() / 1000 - uptime()) / 600)}`)
+    })
+  })
+  return sessaoDoWindows
+}
+
+function registrarPonte() {
+  const pasta = app.getPath('userData')
+  ipcMain.handle('dados:carregar', (event) => {
+    exigirOrigemDoApp(event)
+    return lerDados(pasta)
+  })
+  ipcMain.handle('dados:salvar', (event, texto: unknown) => {
+    exigirOrigemDoApp(event)
+    gravarDados(pasta, texto)
+  })
+  ipcMain.handle('sessao:identificar', (event) => {
+    exigirOrigemDoApp(event)
+    return identificarSessao()
+  })
+}
+
+/** Aplica o pedido de inicialização com o Windows; devolve true se o processo deve encerrar. */
+function configurarInicializacao() {
+  const decisao = decidirInicializacao({
+    empacotado: app.isPackaged,
+    argumentos: process.argv,
+    executavel: process.execPath,
+    pastaDoApp: app.getAppPath(),
+  })
+  if (!decisao) return false
+  // Já registrado: não reescreve, para respeitar quem desativou pelo Gerenciador de Tarefas.
+  if (decisao.encerrar || !app.getLoginItemSettings().openAtLogin) app.setLoginItemSettings(decisao.ajustes)
+  return decisao.encerrar
+}
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1280,
@@ -48,6 +104,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      preload: path.join(import.meta.dirname, 'preload.cjs'),
     },
   })
 
@@ -63,7 +120,22 @@ function createWindow() {
   void window.loadURL(devServerUrl ?? rendererIndex)
 }
 
+// Uma única instância: uma segunda abertura apenas traz a janela existente para a frente.
+// Os pedidos de registro pela linha de comando funcionam mesmo com o aplicativo aberto.
+const pedidoDeInicializacao = process.argv.some((a) => a === REGISTRAR || a === REMOVER)
+const instanciaUnica = pedidoDeInicializacao || app.requestSingleInstanceLock()
+if (!instanciaUnica) app.quit()
+
+app.on('second-instance', () => {
+  const [janela] = BrowserWindow.getAllWindows()
+  if (!janela) return
+  if (janela.isMinimized()) janela.restore()
+  janela.focus()
+})
+
 void app.whenReady().then(() => {
+  if (!instanciaUnica) return
+  if (configurarInicializacao()) return app.quit()
   protocol.handle('app', serveRenderer)
 
   // Nenhuma permissão privilegiada (câmera, notificações etc.) é necessária.
@@ -73,6 +145,7 @@ void app.whenReady().then(() => {
   )
   session.defaultSession.setPermissionCheckHandler(() => false)
 
+  registrarPonte()
   createWindow()
 })
 

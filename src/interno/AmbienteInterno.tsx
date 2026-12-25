@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import fundoTelasInternas from '../../assets/interno/fundo-telas-internas.webp'
 import ambienteInterno from '../../assets/referencias/ambiente-interno.png'
+import { ComDados, ProvedorDeDados } from './dados/ProvedorDeDados'
+import { ResumoInicial } from './dialogos/ResumoInicial'
 import { BarraLateral } from './layout/BarraLateral'
 import { Palco } from './layout/Palco'
 import { TrilhoLateral } from './layout/TrilhoLateral'
@@ -48,22 +50,29 @@ export function AmbienteInterno() {
         />
       )}
       <Palco>
-        {/* Fundo oficial das seis telas (1672 × 941, o mesmo tamanho do palco): sem corte, escala ou filtro. */}
-        {tela !== 'visao-geral' && (
-          <img className="tela-interna__fundo" src={fundoTelasInternas} alt="" aria-hidden="true" draggable={false} />
-        )}
-        {tela === 'visao-geral' ? (
-          <>
-            <VisaoGeral aoNavegar={setTela} />
-            {/* Depois da Visão Geral, para ficar acima dela e receber os cliques. */}
-            <TrilhoLateral ativa={tela} aoNavegar={setTela} />
-          </>
-        ) : (
-          <>
-            <BarraLateral ativa={tela} aoNavegar={setTela} />
-            {conteudo[tela]}
-          </>
-        )}
+        <ProvedorDeDados>
+          {/* Fundo oficial das seis telas (1672 × 941, o mesmo tamanho do palco): sem corte, escala ou filtro. */}
+          {tela !== 'visao-geral' && (
+            <img className="tela-interna__fundo" src={fundoTelasInternas} alt="" aria-hidden="true" draggable={false} />
+          )}
+          {tela === 'visao-geral' ? (
+            <>
+              <ComDados>
+                <VisaoGeral aoNavegar={setTela} />
+              </ComDados>
+              {/* Depois da Visão Geral, para ficar acima dela e receber os cliques. */}
+              <TrilhoLateral ativa={tela} aoNavegar={setTela} />
+            </>
+          ) : (
+            <>
+              <BarraLateral ativa={tela} aoNavegar={setTela} />
+              <ComDados>{conteudo[tela]}</ComDados>
+            </>
+          )}
+          <ComDados>
+            <ResumoInicial />
+          </ComDados>
+        </ProvedorDeDados>
       </Palco>
     </main>
   )

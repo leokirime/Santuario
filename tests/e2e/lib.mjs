@@ -97,6 +97,7 @@ async function finalizar(ctx, { graciosa }) {
     for (const pid of restos) spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'])
     await sleep(300)
   }
+  if (ctx.manterPerfil) return { limpo, detalhes, eraVivo, codigoDeSaida: ctx.saiuCodigo }
   try { rmSync(ctx.perfil, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }) } catch (e) { limpo = false; detalhes.push(`perfil temporário não removido: ${e.code}`) }
   if (existsSync(ctx.perfil)) { limpo = false; detalhes.push('perfil temporário ainda existe') }
   return { limpo, detalhes, eraVivo, codigoDeSaida: ctx.saiuCodigo }
@@ -106,11 +107,14 @@ async function finalizar(ctx, { graciosa }) {
  * Inicia o Electron em partida a frio (perfil novo e vazio) e conecta o DevTools Protocol.
  * `marcas` registra os instantes (ms desde o início) de cada etapa.
  */
-export async function iniciar({ args = [], limiteDeInicio = 30000, injetarFalha } = {}) {
+/** `perfil` reutiliza uma pasta entre partidas (teste de persistência); quem a passou a remove. */
+export async function iniciar({ args = [], limiteDeInicio = 30000, injetarFalha, perfil: reutilizado } = {}) {
   for (const a of args) if (FLAGS_PROIBIDAS.includes(a)) throw new Error(`flag proibida nos testes: ${a}`)
   manterTelaAcesa()
-  const perfil = mkdtempSync(path.join(tmpdir(), 'santuario-e2e-'))
-  const ctx = { perfil, child: undefined, ws: undefined, porta: undefined, saiuCodigo: undefined }
+  const perfil = reutilizado ?? mkdtempSync(path.join(tmpdir(), 'santuario-e2e-'))
+  // Sobras de uma partida anterior no mesmo perfil.
+  if (reutilizado) rmSync(path.join(perfil, 'DevToolsActivePort'), { force: true })
+  const ctx = { manterPerfil: Boolean(reutilizado), perfil, child: undefined, ws: undefined, porta: undefined, saiuCodigo: undefined }
   try {
     return await montar(ctx, { args, limiteDeInicio, injetarFalha })
   } catch (e) {

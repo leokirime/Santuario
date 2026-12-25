@@ -1,6 +1,6 @@
 # Santuário
 
-> Status: em desenvolvimento. O **Bloco A** (base estrutural e arquitetura de usuário único) está integrado: a aplicação exibe a tela externa, executa a **travessia 3D de entrada** (#16) ao clicar em **Acessar o Santuário** e chega ao ambiente interno, que tem **sete telas estruturadas e navegáveis**. **As telas ainda não têm funcionalidade**: são a estrutura visual dos concepts, com estados provisórios no lugar dos dados. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (decisão de produto pendente); ele só é acionável por um gatilho de teste.
+> Status: em desenvolvimento. A base estrutural (**Bloco A**) e as regras de negócio de projetos, missões e etapas (**Bloco B**, ver [`docs/bloco-b.md`](docs/bloco-b.md)) estão implementadas, com dados locais. Sessões e cronômetro ainda não têm funcionalidade. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (decisão de produto pendente).
 
 Santuário é um aplicativo **desktop local de produtividade para Windows**, desenvolvido com React, Vite, TypeScript e Electron, dedicado a organizar tarefas e apoiar sessões de execução. (Valkyria é o nome da assistente pessoal do autor, não do aplicativo.) A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 
@@ -47,7 +47,7 @@ Tela externa (imagem / botão)
   ↓
 Aproximação cinematográfica + fade e travessia 3D
   ↓
-Ambiente interno (Visão Geral e demais telas: estrutura, ainda sem funcionalidade)
+Ambiente interno (Visão Geral e demais telas)
   ↓
 Efeito inverso de travessia
   ↓
@@ -90,6 +90,7 @@ Ainda não há empacotamento nem instalador.
 assets/referencias/     Imagens e vídeo originais (não editar)
 electron/main.ts        Processo principal do Electron
 src/                    Renderer React
+src/dominio/            Regras de negócio (Bloco B), sem dependência de interface
 src/interno/            Ambiente interno (Bloco A): navegação, layout, componentes e telas
 assets/interno/         Recursos gráficos do ambiente interno (fundo das seis telas)
 scripts/dev.mjs         Inicia o Vite e o Electron em desenvolvimento
@@ -98,7 +99,7 @@ vite.config.ts          Build do renderer e Content-Security-Policy
 tsconfig.*.json         Configurações TypeScript por ambiente
 ```
 
-O renderer roda isolado (`contextIsolation`, `sandbox` e `nodeIntegration: false`). Não há preload, porque nada exige acesso privilegiado por enquanto.
+O renderer roda isolado (`contextIsolation`, `sandbox` e `nodeIntegration: false`). O preload expõe somente ler e gravar os dados locais e identificar a sessão do Windows.
 
 Além disso, o processo principal:
 
@@ -132,13 +133,13 @@ Depois da travessia de entrada, o Santuário abre na **Visão Geral** e permite 
 
 Os concepts incluem elementos ilustrativos que não fazem parte do escopo aprovado e não foram implementados. As telas são compostas nas coordenadas dos concepts (1672 × 941) e o palco inteiro é ampliado ou reduzido para caber na janela, sem distorção, como as imagens do portal.
 
-### O que NÃO está implementado
+### Funcionalidades (Bloco B)
 
-Todo o conteúdo funcional das sete telas: missões, projetos, agenda, sessões, histórico e configurações, temporizador, cálculo de progresso e persistência de dados. **Nada do que aparece nas telas é dado real.** Onde os concepts mostram informações, existe a estrutura e um aviso de **estado provisório** (por exemplo, "Conteúdo ainda não implementado"); os indicadores mostram "—" e a sessão atual mostra `--:--:--`. Os botões de ação (Novo Evento, Nova Missão, Novo Projeto, Iniciar Sessão, Salvar Alterações etc.) e o sino de notificações aparecem **desativados**. O único comportamento além da navegação principal é o atalho do calendário no topo da Visão Geral, que abre a Agenda.
+Projetos, missões e etapas com pesos, prioridades, prazos, bloqueio por atraso, reabertura, exclusão, Histórico, resumo inicial e persistência local: ver [`docs/bloco-b.md`](docs/bloco-b.md), inclusive as interpretações a confirmar. Continuam sem função: Sessões e cronômetro, eventos da Agenda, Configurações, busca, filtros e o sino de notificações.
 
 ### Pendências (não resolvidas)
 
-- Conteúdo funcional das sete telas e persistência de dados.
+- Sessões, cronômetro, eventos da Agenda e Configurações; decisões listadas em [`docs/bloco-b.md`](docs/bloco-b.md).
 - **Controle definitivo de saída** e **comportamento da saída a partir de outras telas**: hoje a saída 3D parte da imagem do salão, então sair de uma tela que não seja a Visão Geral começa com um corte visual.
 - **Diferenças visuais em relação aos concepts**: tipografia (usam-se fontes do sistema: Palatino Linotype/Georgia e Segoe UI; os arquivos de fonte dos concepts não estão disponíveis); falta a arte da base da sidebar; o fundo da Visão Geral é 16:10 e o concept é 16:9 (o título cai sobre o frontão do templo e aparecem faixas laterais em 16:9); os contadores das abas, o ponto de notificação e os dados não existem; as larguras da sidebar e as geometrias dos cabeçalhos variam entre os concepts e foram aproximadas. Os concepts de Agenda e Projetos não têm louros; eles foram aplicados por determinação do proprietário. O ramo de louro é uma aproximação desenhada à mão em SVG, sem medição de fidelidade ao concept.
 - **Contraste**: o ramo direito do louro e alguns elementos (como o botão desativado "Nova Missão") ficam sobre regiões muito luminosas do fundo oficial, com baixa visibilidade; a arte não foi alterada nem escurecida.
@@ -153,7 +154,8 @@ Dois níveis, separados de propósito:
 
 | Comando | O que faz | Onde roda |
 | --- | --- | --- |
-| `npm run test:logic` | Lógica pura da travessia (`src/travessia/linha-do-tempo.ts`) e da navegação e do perfil único (`src/interno/navegacao.ts`, `perfil.ts`), sem Electron | qualquer ambiente, inclusive CI |
+| `npm run test:logic` | Regras de negócio (`src/dominio/`), gravação em disco, lógica pura da travessia (`src/travessia/linha-do-tempo.ts`) e da navegação e do perfil único (`src/interno/navegacao.ts`, `perfil.ts`), sem Electron | qualquer ambiente, inclusive CI |
+| `npm run test:bloco-b` | Regras do Bloco B no aplicativo real: cadastro, bloqueio, reabertura, exclusão, persistência entre partidas, resumo único por sessão e instância única | Windows com sessão gráfica |
 | `npm run test:cold-start` | 10 partidas a frio independentes (Electron novo, perfil vazio, clique real, chegada ao interior, encerramento sem processos residuais). `COLD_RUNS=n` muda a quantidade | Windows com sessão gráfica |
 | `npm run test:cycles` | 20 ciclos independentes de interação + entrada, em rodízio de mouse, Enter e Espaço | Windows com sessão gráfica |
 | `npm run test:cleanup` | Teste negativo: falhas durante a inicialização não deixam processo Electron nem perfil temporário | Windows com sessão gráfica |
@@ -176,4 +178,4 @@ O workflow `.github/workflows/verificacao.yml` roda, em runner remoto, apenas `t
 
 ## Estado do projeto
 
-Estão no repositório a documentação, as referências originais, a estrutura técnica, a tela externa, a travessia 3D de entrada e a **estrutura visual do ambiente interno** (Bloco A, sete telas navegáveis, sem funcionalidade). O cenário externo é exibido inteiro e centralizado, sem distorção; em janelas com proporção diferente da imagem, o espaço restante é um fundo escuro. O botão `Acessar o Santuário` acompanha o cenário, no piso abaixo da escadaria, e responde a mouse e teclado. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.
+Estão no repositório a documentação, as referências originais, a estrutura técnica, a tela externa, a travessia 3D de entrada e a **ambiente interno** (Bloco A, sete telas navegáveis) e as **regras de projetos e missões** (Bloco B). O cenário externo é exibido inteiro e centralizado, sem distorção; em janelas com proporção diferente da imagem, o espaço restante é um fundo escuro. O botão `Acessar o Santuário` acompanha o cenário, no piso abaixo da escadaria, e responde a mouse e teclado. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.

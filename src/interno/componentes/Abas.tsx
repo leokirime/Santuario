@@ -9,14 +9,16 @@ export interface DefinicaoDeAba {
 
 interface Props {
   abas: readonly DefinicaoDeAba[]
+  /** Aba selecionada ao montar (padrão: a primeira). */
+  inicial?: string
   rotulo: string
   /** Chamado ao trocar de aba (o conteúdo de cada aba pertence às telas, em blocos futuros). */
   aoTrocar?: (id: string) => void
 }
 
 /** Barra de abas acessível (setas esquerda/direita). O painel de cada aba é responsabilidade da tela. */
-export function Abas({ abas, rotulo, aoTrocar }: Props) {
-  const [ativa, setAtiva] = useState(abas[0]?.id)
+export function Abas({ abas, inicial, rotulo, aoTrocar }: Props) {
+  const [ativa, setAtiva] = useState(inicial ?? abas[0]?.id)
 
   const escolher = (id: string) => {
     setAtiva(id)
