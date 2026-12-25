@@ -13,6 +13,8 @@ import electronPath from 'electron'
 export const RAIZ = path.resolve(import.meta.dirname, '../..')
 export const RESULTADOS = path.join(RAIZ, '.test-results')
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+/** Duração aprovada da travessia entre Casas: somada aos limites de quem espera uma troca de tela. */
+export const TRAVESSIA_MS = 5000
 const agora = () => performance.now()
 
 /** Flags proibidas: os testes não podem enfraquecer a segurança do aplicativo. */
@@ -247,6 +249,11 @@ async function montar(ctx, { args, limiteDeInicio, injetarFalha }) {
       }
       const estado = await app.instantaneo()
       throw falhaDe(`${motivo}: não ocorreu em ${limite} ms. Estado: ${JSON.stringify(estado)}`)
+    },
+
+    /** Espera a troca de tela terminar: destino montado e travessia desfeita. `limite` é o prazo além dos 5 s. */
+    chegar(tela, { limite = 3000, motivo = `chegada a ${tela}` } = {}) {
+      return app.esperar(`document.querySelector('main[data-tela="${tela}"]') && !document.querySelector('.casas')`, { limite: limite + TRAVESSIA_MS, motivo })
     },
 
     /** Clique real de automação (mouse do navegador) no centro do elemento. */

@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import ambienteInterno from '../assets/referencias/ambiente-interno.png'
 import portalExterno from '../assets/referencias/portal-externo.png'
 import { AmbienteInterno } from './interno/AmbienteInterno'
+import { arteDaTela } from './interno/artes'
+import { TELA_INICIAL, type IdTela } from './interno/navegacao'
 import { ControlesDaJanela } from './janela/ControlesDaJanela'
 import { Travessia } from './travessia/Travessia'
 
@@ -25,6 +27,17 @@ const gatilhoDeTesteAtivo = () =>
 
 export function App() {
   const [estado, setEstado] = useState<Estado>('exterior')
+  // Travessia entre Casas em curso (dentro do ambiente interno) e a Casa atual, para a saída.
+  const [cruzando, setCruzando] = useState(false)
+  const casaAtual = useRef<IdTela>(TELA_INICIAL)
+  const cruzandoAgora = useRef(false)
+  const aoCruzar = useCallback((v: boolean) => {
+    cruzandoAgora.current = v
+    setCruzando(v)
+  }, [])
+  const aoMudarTela = useCallback((tela: IdTela) => {
+    casaAtual.current = tela
+  }, [])
 
   // Deixa as duas cenas prontas antes de usá-las, para as chegadas não engasgarem.
   useEffect(() => {
@@ -34,7 +47,10 @@ export function App() {
   // Cada transição só parte do estado esperado: repetições e eventos fora de hora não reiniciam
   // nem sobrepõem animações.
   const entrar = () => setEstado((atual) => (atual === 'exterior' ? 'entrando' : atual))
-  const sair = useCallback(() => setEstado((atual) => (atual === 'interior' ? 'saindo' : atual)), [])
+  // A saída não se sobrepõe a uma travessia entre Casas.
+  const sair = useCallback(() => {
+    if (!cruzandoAgora.current) setEstado((atual) => (atual === 'interior' ? 'saindo' : atual))
+  }, [])
   const chegarAoInterior = useCallback(() => setEstado('interior'), [])
   const chegarAoExterior = useCallback(() => setEstado('exterior'), [])
 
@@ -49,7 +65,7 @@ export function App() {
 
   const emTravessia = estado === 'entrando' || estado === 'saindo'
   const externa = () => (
-    <main className="tela-externa">
+    <main className={`tela-externa${estado === 'saindo' ? ' tela-externa--saida' : ''}`}>
       <img
         className="tela-externa__cenario"
         src={portalExterno}
@@ -57,7 +73,9 @@ export function App() {
         draggable={false}
       />
       {estado === 'entrando' && <Travessia key="entrada" sentido="entrada" aoConcluir={chegarAoInterior} />}
-      {estado === 'saindo' && <Travessia key="saida" sentido="saida" aoConcluir={chegarAoExterior} />}
+      {estado === 'saindo' && (
+        <Travessia key="saida" sentido="saida" interior={arteDaTela(casaAtual.current)} aoConcluir={chegarAoExterior} />
+      )}
       <button
         type="button"
         className={`tela-externa__entrada${emTravessia ? ' tela-externa__entrada--saindo' : ''}`}
@@ -70,5 +88,11 @@ export function App() {
   )
 
   // Uma única camada de controles da janela para o portal, a travessia e o ambiente interno.
-  return <ControlesDaJanela cinematica={emTravessia}>{estado === 'interior' ? <AmbienteInterno /> : externa()}</ControlesDaJanela>
+  // Na saída, a Casa atual continua por baixo enquanto a interface se desfaz no fundo dela.
+  return (
+    <ControlesDaJanela cinematica={emTravessia || cruzando}>
+      {(estado === 'interior' || estado === 'saindo') && <AmbienteInterno aoCruzar={aoCruzar} aoMudarTela={aoMudarTela} />}
+      {estado !== 'interior' && externa()}
+    </ControlesDaJanela>
+  )
 }

@@ -1,0 +1,24 @@
+/* Travessia entre Casas: uma camada sobre a tela inteira; a opacidade é controlada quadro a quadro. */
+.casas {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #01060f;
+  opacity: 0;
+}
+
+.casas__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Contingência (movimento reduzido ou sem WebGL): só o fundo oficial do destino. */
+.casas__arte {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}

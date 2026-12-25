@@ -12,7 +12,7 @@ na Issue #15 (3D real).
 parte do estado esperado (a entrada só do `exterior`, a saída só do `interior`), então cliques ou
 eventos repetidos ou fora de hora são ignorados e não há animações simultâneas. Durante `entrando`
 e `saindo` o botão fica desativado e invisível; ao voltar ao `exterior` ele reaparece e uma nova
-entrada funciona normalmente. `interior` é o ambiente interno (`src/interno/`): a Visão Geral e as outras seis telas navegáveis; a travessia termina na Visão Geral, que usa a mesma imagem revelada, e a navegação interna não usa a travessia. Ainda não há controle de saída.
+entrada funciona normalmente. `interior` é o ambiente interno (`src/interno/`): a Visão Geral e as outras seis telas navegáveis; a travessia termina na Visão Geral, que usa a mesma imagem revelada. A navegação interna usa a travessia entre Casas (`casas/`, ver `docs/travessias-implementacao.md`). A saída parte da Casa atual, com o fundo dela como camada interior. Ainda não há controle de saída.
 
 ## Como a saída reaproveita a entrada
 
@@ -21,8 +21,8 @@ entrada funciona normalmente. `interior` é o ambiente interno (`src/interno/`):
 shader corre ao contrário (o turbilhão gira e os traços fluem no sentido inverso). O interior
 começa totalmente visível, idêntico à tela interna estática, e o último quadro 3D equivale à tela
 externa estática. Os mesmos tratamentos valem nos dois sentidos: movimento reduzido, falha ou perda
-do WebGL (esmaecimento de 400 ms) e limpeza de RAF e contexto. `DURACAO_SAIDA_MS` (4500 ms) usa a
-da entrada como referência e é **provisória**, pendente de aprovação visual.
+do WebGL (esmaecimento de 400 ms) e limpeza de RAF e contexto. `DURACAO_SAIDA_MS` é 4500 ms, como a
+entrada.
 
 ## Como acionar a saída (somente teste)
 

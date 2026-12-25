@@ -93,7 +93,7 @@ const testesNormais = [
     const titulos = { 'visao-geral': 'Santuário', missoes: 'Missões', projetos: 'Projetos', agenda: 'Agenda', sessoes: 'Sessões', historico: 'Histórico', configuracoes: 'Configurações' }
     for (const tela of telas) {
       await app.clicarEm(`nav button[data-tela="${tela}"]`)
-      await app.esperar(`document.querySelector('main[data-tela="${tela}"]')`, { limite: 3000, motivo: `o clique não abriu a tela ${tela}` })
+      await app.chegar(tela, { motivo: `o clique não abriu a tela ${tela}` })
       const r = JSON.parse(await app.avaliar(`JSON.stringify({
         ativos: [...document.querySelectorAll('nav button[aria-current="page"]')].map((b) => b.dataset.tela),
         botoes: document.querySelectorAll('nav button[data-tela]').length,
@@ -145,10 +145,10 @@ const testesNormais = [
     await app.teclar('ArrowDown', 'ArrowDown', 40)
     if ((await app.avaliar('document.activeElement?.dataset.tela')) !== 'missoes') throw new Error('ArrowDown não moveu o foco para Missões')
     await app.teclar('Enter', 'Enter', 13)
-    await app.esperar(`document.querySelector('main[data-tela="missoes"]')`, { limite: 3000, motivo: 'Enter não abriu Missões' })
+    await app.chegar('missoes', { motivo: 'Enter não abriu Missões' })
     await app.avaliar(`document.querySelector('nav button[data-tela="projetos"]').focus()`)
     await app.teclar(' ', 'Space', 32)
-    await app.esperar(`document.querySelector('main[data-tela="projetos"]')`, { limite: 3000, motivo: 'Espaço não abriu Projetos' })
+    await app.chegar('projetos', { motivo: 'Espaço não abriu Projetos' })
     await app.avaliar(`document.querySelector('nav button[data-tela="projetos"]').focus()`)
     await app.teclar('End', 'End', 35)
     if ((await app.avaliar('document.activeElement?.dataset.tela')) !== 'configuracoes') throw new Error('End não levou o foco a Configurações')
@@ -156,7 +156,7 @@ const testesNormais = [
     if ((await app.avaliar('document.activeElement?.dataset.tela')) !== 'visao-geral') throw new Error('Home não levou o foco à Visão Geral')
     // Usuário único: o perfil é só informação, sem seletor, menu nem troca de conta.
     await app.avaliar(`document.querySelector('nav button[data-tela="agenda"]').click()`)
-    await app.esperar(`document.querySelector('main[data-tela="agenda"]')`, { limite: 3000, motivo: 'Agenda' })
+    await app.chegar('agenda', { motivo: 'Agenda' })
     const u = JSON.parse(await app.avaliar(`JSON.stringify({
       interativos: document.querySelectorAll('.perfil button, .perfil a, .perfil select, .perfil [role="button"], .perfil [aria-haspopup]').length,
       nome: document.querySelector('.perfil__nome')?.textContent, legenda: document.querySelector('.perfil__legenda')?.textContent,
@@ -227,7 +227,7 @@ try {
     await app.clicarNoBotao()
     await chegarAoInterior(app)
     await app.clicarEm('nav button[data-tela="missoes"]')
-    await app.esperar(`document.querySelector('main[data-tela="missoes"]')`, { limite: 3000, motivo: 'navegação interna antes da saída' })
+    await app.chegar('missoes', { motivo: 'navegação interna antes da saída' })
     await app.avaliar(`window.dispatchEvent(new Event('santuario:solicitar-saida'))`)
     await app.esperar(`document.querySelector('canvas')`, { limite: 3000, motivo: 'a saída não iniciou a travessia' })
     await app.esperar(`document.querySelectorAll('canvas').length === 0 && !document.querySelector('.tela-interna__cenario') && document.querySelector('button') && !document.querySelector('button').disabled`, { limite: 15000, motivo: 'a saída não voltou a um exterior utilizável' })

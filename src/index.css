@@ -113,6 +113,18 @@ body {
   inset: 0;
 }
 
+/* Saída: surge sobre a Casa atual (a interface se desfaz no fundo), sem corte. */
+.tela-externa--saida {
+  z-index: 60;
+  animation: surgir 350ms ease-in both;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ---------- Tela Infinita ---------- */
 
 /* Faixa invisível do topo que move a janela. Vem antes do conteúdo no documento, para os elementos

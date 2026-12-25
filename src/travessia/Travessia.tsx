@@ -18,6 +18,8 @@ interface Props {
   sentido: Sentido
   /** Chamada uma única vez, quando o destino já está totalmente visível. */
   aoConcluir: () => void
+  /** Fundo da Casa de onde a saída parte (na entrada, o salão da Visão Geral). */
+  interior?: string
 }
 
 async function carregar(url: string) {
@@ -47,7 +49,7 @@ function animar(duracao: number, quadro: (x: number, agora: number) => void, fim
  * interior é revelado por fade. Saída: a mesma linha do tempo percorrida ao contrário, do
  * interior até a cena externa. Só desenha; o estado pertence ao App.
  */
-export function Travessia({ sentido, aoConcluir }: Props) {
+export function Travessia({ sentido, aoConcluir, interior: arteInterior = ambienteInterno }: Props) {
   const saida = sentido === 'saida'
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const interiorRef = useRef<HTMLImageElement>(null)
@@ -126,7 +128,7 @@ export function Travessia({ sentido, aoConcluir }: Props) {
       <img
         ref={interiorRef}
         className={saida ? 'travessia__interior travessia__interior--visivel' : 'travessia__interior'}
-        src={ambienteInterno} alt="" draggable={false} />
+        src={arteInterior} alt="" draggable={false} />
     </div>
   )
 }

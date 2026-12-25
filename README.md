@@ -142,6 +142,10 @@ Projetos, missões e etapas com pesos, prioridades, prazos, bloqueio por atraso,
 
 Cronômetro contínuo por sessão, vinculado a missão e etapa, com troca confirmada, cadastro rápido de missão, restauração após queda, resumo do dia e calendário de foco no Histórico: ver [`docs/bloco-c.md`](docs/bloco-c.md), inclusive as interpretações a confirmar.
 
+### Travessias entre Casas
+
+Cada tela é uma Casa: toda troca passa por uma travessia 3D de 5 s (salão, colunas, escadaria, templo de destino). Detalhes, limites e diferenças em relação à referência: [`docs/travessias-implementacao.md`](docs/travessias-implementacao.md).
+
 ### Tela Infinita (janela sem moldura)
 
 A janela não tem moldura nem barra de título nativas: os controles aparecem ao levar o cursor ao canto superior direito, a faixa superior move a janela, F11 alterna a tela cheia e ESC sai dela. Arquitetura, testes e limitações em [`docs/tela-infinita-implementacao.md`](docs/tela-infinita-implementacao.md). Implementação local, ainda não integrada à `main`.
@@ -167,6 +171,7 @@ Dois níveis, separados de propósito:
 | `npm run test:bloco-b` | Regras do Bloco B no aplicativo real: cadastro, bloqueio, reabertura, exclusão, persistência entre partidas, resumo único por sessão e instância única | Windows com sessão gráfica |
 | `npm run test:bloco-c` | Sessões no aplicativo real: início vinculado, navegação, janela minimizada, troca, cadastro rápido, queda forçada, restauração, fechamento, calendário e meia-noite | Windows com sessão gráfica |
 | `npm run test:janela` | Tela Infinita (J1–J22) na janela real, com mouse e teclado do Windows. **Não use o computador durante a execução**; a suíte espera ele ficar parado para começar | Windows com sessão gráfica |
+| `npm run test:travessias` | Travessias entre Casas no aplicativo real: 42 combinações, durações, repetição, teclado, sessão, janela, contingências, recursos e memória, portal. Os itens N usam o teclado do Windows | Windows com sessão gráfica |
 | `npm run test:cold-start` | 10 partidas a frio independentes (Electron novo, perfil vazio, clique real, chegada ao interior, encerramento sem processos residuais). `COLD_RUNS=n` muda a quantidade | Windows com sessão gráfica |
 | `npm run test:cycles` | 20 ciclos independentes de interação + entrada, em rodízio de mouse, Enter e Espaço | Windows com sessão gráfica |
 | `npm run test:cleanup` | Teste negativo: falhas durante a inicialização não deixam processo Electron nem perfil temporário | Windows com sessão gráfica |

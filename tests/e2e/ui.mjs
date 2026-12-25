@@ -76,7 +76,8 @@ export function ui(app, capturas) {
   const semDialogo = () => app.esperar(`!document.querySelector('[role=dialog]')`, { motivo: 'diálogo fechado', limite: 8000 })
   const ir = async (tela) => {
     await app.clicarEm(`[data-tela="${tela}"]:is(button)`)
-    await app.esperar(`document.querySelector('main[data-tela="${tela}"] .painel')`, { motivo: `tela ${tela}`, limite: 8000 })
+    await app.chegar(tela, { limite: 8000, motivo: `tela ${tela}` })
+    await app.esperar(`document.querySelector('main[data-tela="${tela}"] .painel')`, { motivo: `painel de ${tela}`, limite: 8000 })
   }
   const capturar = (nome) => app.capturar(path.join(capturas, `${nome}.png`))
   return { app, texto, esperarTexto, botao, preencher, semDialogo, ir, capturar }

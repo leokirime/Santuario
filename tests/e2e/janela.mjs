@@ -377,7 +377,7 @@ try {
     for (const tela of TELAS) {
       await moverPara(300, 300)
       await clicarNativo(`button[data-tela="${tela}"]`)
-      await app.esperar(`document.querySelector('main[data-tela="${tela}"]')`, { limite: 5000, motivo: `clique real em ${tela}` })
+      await app.chegar(tela, { limite: 5000, motivo: `clique real em ${tela}` })
       await sleep(300)
       problemas.push(...(await interferencias()).map((p) => `${tela} ${p}`))
     }
