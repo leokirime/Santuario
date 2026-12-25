@@ -2,7 +2,7 @@
 
 Consolidação de 24/12/2026 · [README técnico](../README.md) · [Issues](https://github.com/leokirime/Santuario/issues) · [Pull requests](https://github.com/leokirime/Santuario/pulls)
 
-**Prioridade imediata — [Tela Infinita](TELA-INFINITA.md).** Em 24/12/2026, Kirime aprovou a janela imersiva global do Electron. Implementar sobre a base local dos blocos B e C e validar no Windows antes da próxima entrega funcional. Preservar as sete telas, o fechamento normal e as regras de sessão. A travessia entre casas continua em estudo.
+**Prioridade imediata — [Tela Infinita](TELA-INFINITA.md).** Em 24/12/2026, Kirime aprovou a janela imersiva global do Electron. Implementar sobre a base local dos blocos B e C e validar no Windows antes da próxima entrega funcional. Preservar as sete telas, o fechamento normal e as regras de sessão. Integrar as travessias aprovadas à camada global da janela.
 
 **Retomada posterior — Agenda.** A semana começa no domingo e termina no sábado. Domingo é o dia de analisar os resultados da semana anterior e organizar a semana que começa. A revisão automática compara as horas planejadas e realizadas. O usuário define novas metas e dias livres a cada domingo.
 
@@ -24,7 +24,8 @@ Consolidação de 24/12/2026 · [README técnico](../README.md) · [Issues](http
 | Bloco C | Execução local informada por Kirime | Resultado e integração ainda sem confirmação no GitHub |
 | [Tela Infinita](TELA-INFINITA.md) | Aprovada para execução imediata | Janela global do Bloco A. Implementação, testes e evidências pendentes |
 | Agenda e isolamento do foco | Planejamento | Decisões e validações técnicas separadas abaixo |
-| Travessia entre telas internas | Estudo visual | Storyboard e GIF de referência não autorizam implementação |
+| Portal externo | Entrada e saída 3D aprovadas | Motor existente em ambos os sentidos. Falta integrar a saída a partir da Casa atual |
+| Travessia entre Casas | Aprovada para implementação | Toda troca entre telas internas, inclusive durante o foco. Validação do resultado no aplicativo pendente |
 
 ## Escopo e Bloco A
 
@@ -41,6 +42,25 @@ Aplicativo desktop local para Windows, de uso individual, em React, Vite, TypeSc
 | Configurações | Reunir preferências e exibir o perfil único |
 
 A entrada por “Acessar o Santuário” leva à Visão Geral após a travessia 3D. O salão usa `ambiente-interno.png`. As outras seis telas usam o fundo oficial `fundo-telas-internas.webp` e o H1 centralizado entre louros espelhados. A navegação funciona por mouse e teclado. Os dados provisórios da estrutura visual não representam atividade real.
+
+## Travessias cinematográficas
+
+**Decisão de Kirime em 24/12/2026.** Cada tela interna representa uma Casa. A passagem de um ambiente a outro faz parte da experiência. Preservar o ritmo cinematográfico mesmo em navegação frequente e durante sessões de foco.
+
+| Percurso | Comportamento aprovado |
+| --- | --- |
+| Exterior → Visão Geral | “Acessar o Santuário” inicia a subida da escadaria e a passagem pelo portal. Preservar o motor 3D existente e seus 4,5 s |
+| Casa → outra Casa | Executar a travessia em toda mudança efetiva entre as sete telas, por mouse, teclado ou atalho interno. Usar os 5 s de `santuario-transicao-3d.mp4` como referência |
+| Casa atual → exterior | Sair diretamente da tela atual, sem corte prévio para a Visão Geral. Reaproveitar a travessia inversa do portal com os 4,5 s atuais |
+
+A câmera em primeira pessoa deixa a Casa de origem, sobe a escadaria, atravessa as colunas e entra na Casa de destino. Revelar a interface gradualmente na chegada. Reutilizar a base arquitetônica com variações discretas de símbolos e iluminação. Preservar os fundos e layouts aprovados. A inscrição “Relatórios” do vídeo é ilustrativa. O vídeo é referência visual, sem inclusão do arquivo neste commit.
+
+- Selecionar a tela já ativa, mover o foco do teclado ou abrir um diálogo na mesma Casa não constitui troca de ambiente. Evitar travessias simultâneas ou encadeadas por cliques repetidos.
+- Durante a travessia interna, manter a sessão, o relógio e a atividade em curso. A navegação por si só não muda a missão. Não encurtar ou suprimir a animação por conveniência.
+- Preservar movimento reduzido e recuperação em caso de falha do WebGL. Ocultar os controles da [Tela Infinita](TELA-INFINITA.md) durante o percurso, mantendo o fechamento seguro.
+- Fechar a janela e voltar pelo portal são ações distintas. A aprovação da animação não decide se o retorno ao exterior encerra a sessão. A posição aprovada do controle de saída é a lateral. A arte e a adaptação ao trilho da Visão Geral dependem do concept de Kirime.
+
+Validar os 42 pares direcionais entre Casas, a entrada, a saída de cada Casa e a reentrada. Conferir continuidade visual, foco, ausência de telas vazias e limpeza de canvas e recursos. A aprovação de produto antecede os testes da implementação. Consultar o [motor do portal](../src/travessia/LEIAME.md).
 
 ## Bloco B — Projetos, missões e etapas
 
@@ -131,7 +151,7 @@ As metas semanais ajudam o usuário a decidir por onde começar e a reduzir a pr
 | Progresso | Recuperar os valores da simulação aprovada. Confirmar o tratamento de conjuntos vazios antes de calcular percentuais |
 | Projetos | Confirmar os limites temporais do backlog e manter adiada a obrigatoriedade de missão já no cadastro do projeto |
 | Sessões | Aguardar o concept visual da meta. Validar a integração externa de silêncio e a restauração das preferências |
-| Interface | Definir controle de saída e tratamento do corte para o salão. Rever tipografia, arte da sidebar, proporção do salão, contraste dos louros e legibilidade em 1280 × 800 |
+| Interface | Aplicar o concept do controle lateral quando disponível e validar a saída direta de cada Casa. Rever tipografia, arte da sidebar, proporção do salão, contraste dos louros e legibilidade em 1280 × 800 |
 | Testes | Preservar evidências de falhas intermitentes com janela oculta. A assinatura observada não prova a causa de todas as ocorrências |
 
 ## Decisões descartadas ou substituídas
