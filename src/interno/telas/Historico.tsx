@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { percentual, todasAsMissoes } from '../../dominio/calculos.ts'
-import { formatarData } from '../../dominio/datas.ts'
+import { formatarData, formatarDuracao } from '../../dominio/datas.ts'
+import { tempoTotal } from '../../dominio/sessoes.ts'
 import type { Evento, Missao, Projeto } from '../../dominio/tipos.ts'
 import { Abas } from '../componentes/Abas'
 import { Botao } from '../componentes/Botao'
@@ -12,6 +13,7 @@ import { Seletor } from '../componentes/Seletor'
 import { useDados } from '../dados/contexto.ts'
 import { DialogoExcluir, DialogoNovaMissao, DialogoReabrirMissao } from '../dialogos/formularios'
 import { CabecalhoDaPagina } from '../layout/CabecalhoDaPagina'
+import { CalendarioDeFoco } from './CalendarioDeFoco'
 
 const dataEHora = (instante: string) => new Date(instante).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
@@ -40,12 +42,13 @@ type Aberto =
   | null
 
 /**
- * Histórico (concept "Histórico"): registros, itens concluídos (de onde se reabre) e a subtela de
- * Exclusões e Cancelamentos. Estatísticas de foco e sessões ainda não existem.
+ * Histórico (concept "Histórico"): registros, itens concluídos (de onde se reabre), o calendário de
+ * foco e a subtela de Exclusões e Cancelamentos.
  */
 export function Historico() {
-  const { dados } = useDados()
-  const [exclusoes, setExclusoes] = useState(false)
+  const { dados, agora, execucao, batimento } = useDados()
+  const [visao, setVisao] = useState<'registros' | 'calendario' | 'exclusoes'>('registros')
+  const alternar = (alvo: 'calendario' | 'exclusoes') => setVisao((v) => (v === alvo ? 'registros' : alvo))
   const [aberto, setAberto] = useState<Aberto>(null)
   const missoes = todasAsMissoes(dados).filter((x) => x.missao.concluidaEm)
   const projetos = dados.projetos.filter((p) => p.concluidoEm)
@@ -58,10 +61,17 @@ export function Historico() {
         titulo="Histórico"
         descricao="Acompanhe registros e evolução de produtividade."
         acoes={
-          <Botao onClick={() => setExclusoes((v) => !v)}>{exclusoes ? 'Voltar ao Histórico' : 'Exclusões e Cancelamentos'}</Botao>
+          <div className="historico__acoes">
+            <Botao icone="calendario" onClick={() => alternar('calendario')}>
+              {visao === 'calendario' ? 'Voltar ao Histórico' : 'Calendário de Foco'}
+            </Botao>
+            <Botao onClick={() => alternar('exclusoes')}>{visao === 'exclusoes' ? 'Voltar ao Histórico' : 'Exclusões e Cancelamentos'}</Botao>
+          </div>
         }
       />
-      {exclusoes ? (
+      {visao === 'calendario' ? (
+        <CalendarioDeFoco />
+      ) : visao === 'exclusoes' ? (
         <Painel titulo="Exclusões e Cancelamentos" icone="camadas" posicao={{ x: 275, y: 214, largura: 1371, altura: 678 }}>
           <p className="vazio">Mapeamento administrativo: não participa dos indicadores de produtividade.</p>
           {dados.exclusoes.length ? (
@@ -86,8 +96,8 @@ export function Historico() {
         </Painel>
       ) : (
         <>
-          <CartaoDeIndicador icone="cronometro" rotulo="Tempo total de foco" posicao={{ x: 284, y: 190, largura: 330, altura: 91 }} />
-          <CartaoDeIndicador icone="confirmado" rotulo="Sessões concluídas" posicao={{ x: 636, y: 190, largura: 320, altura: 91 }} />
+          <CartaoDeIndicador icone="cronometro" rotulo="Tempo total de foco" valor={formatarDuracao(tempoTotal(dados, { execucao, batimento, agora }))} posicao={{ x: 284, y: 190, largura: 330, altura: 91 }} />
+          <CartaoDeIndicador icone="confirmado" rotulo="Sessões concluídas" valor={String(dados.sessoes.filter((s) => s.situacao !== 'ativa').length)} posicao={{ x: 636, y: 190, largura: 320, altura: 91 }} />
           <CartaoDeIndicador icone="chama" rotulo="Sequência atual" tom="violeta" posicao={{ x: 977, y: 190, largura: 320, altura: 91 }} />
           <CartaoDeIndicador icone="alvo" rotulo="Taxa média de foco" tom="ouro" posicao={{ x: 1321, y: 190, largura: 320, altura: 91 }} />
 

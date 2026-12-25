@@ -1,10 +1,12 @@
 import { app, BrowserWindow, ipcMain, net, protocol, session, type IpcMainInvokeEvent } from 'electron'
 import { execFile } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { uptime } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gravarDados, lerDados } from './dados.js'
 import { REGISTRAR, REMOVER, decidirInicializacao } from './inicializacao.js'
+import { INTERVALO_DO_BATIMENTO, gravarBatimento, lerBatimento, sessaoEmAndamento } from './sessao.js'
 
 // A URL do Vite só é aceita fora de um aplicativo empacotado.
 const devServerUrl = app.isPackaged ? undefined : parseDevServerUrl(process.env.VITE_DEV_SERVER_URL)
@@ -61,8 +63,49 @@ function identificarSessao() {
   return sessaoDoWindows
 }
 
+/** Identifica esta execução: uma sessão de foco deixada por outra foi interrompida. */
+const execucao = randomUUID()
+let sessaoAberta: string | null = null
+let interfaceTravada = false
+let fechando = false
+
+function darSinalDeVida(pasta: string) {
+  if (!sessaoAberta || interfaceTravada) return
+  try {
+    gravarBatimento(pasta, sessaoAberta)
+  } catch (erro) {
+    console.error('Falha ao gravar o sinal de vida da sessão:', erro)
+  }
+}
+
+/** Fechamento normal: pede à interface que encerre a sessão antes de a janela sumir. */
+function acompanharFechamento(janela: BrowserWindow) {
+  janela.on('close', (event) => {
+    if (!sessaoAberta || interfaceTravada) return
+    event.preventDefault()
+    if (fechando) return
+    fechando = true
+    janela.webContents.send('app:encerrar')
+    // Sem resposta, fecha assim mesmo: a sessão fica para ser restaurada.
+    setTimeout(() => janela.isDestroyed() || janela.destroy(), 4000)
+  })
+  // Desligamento ou logoff do Windows: encerramento normal, se houver tempo para gravar.
+  janela.on('session-end', () => sessaoAberta && janela.webContents.send('app:encerrar'))
+  // Interface travada não dá sinal de vida: o tempo parado não é contado.
+  janela.on('unresponsive', () => (interfaceTravada = true))
+  janela.on('responsive', () => (interfaceTravada = false))
+  janela.webContents.on('render-process-gone', () => (interfaceTravada = true))
+}
+
 function registrarPonte() {
   const pasta = app.getPath('userData')
+  // Lido antes que esta execução escreva por cima.
+  const batimentoAnterior = lerBatimento(pasta)
+  setInterval(() => darSinalDeVida(pasta), INTERVALO_DO_BATIMENTO)
+  ipcMain.handle('app:execucao', (event) => {
+    exigirOrigemDoApp(event)
+    return { execucao, batimento: batimentoAnterior }
+  })
   ipcMain.handle('dados:carregar', (event) => {
     exigirOrigemDoApp(event)
     return lerDados(pasta)
@@ -70,6 +113,11 @@ function registrarPonte() {
   ipcMain.handle('dados:salvar', (event, texto: unknown) => {
     exigirOrigemDoApp(event)
     gravarDados(pasta, texto)
+    const anterior = sessaoAberta
+    sessaoAberta = sessaoEmAndamento(texto as string, execucao)
+    if (sessaoAberta !== anterior) darSinalDeVida(pasta)
+    const janela = BrowserWindow.fromWebContents(event.sender)
+    if (fechando && !sessaoAberta && janela) setImmediate(() => janela.isDestroyed() || janela.destroy())
   })
   ipcMain.handle('sessao:identificar', (event) => {
     exigirOrigemDoApp(event)
@@ -109,6 +157,7 @@ function createWindow() {
   })
 
   window.once('ready-to-show', () => window.show())
+  acompanharFechamento(window)
 
   // O renderer não abre novas janelas nem navega para fora da própria página.
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))

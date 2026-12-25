@@ -6,6 +6,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { gravarDados, lerDados } from '../../electron/dados.ts'
 import { decidirInicializacao } from '../../electron/inicializacao.ts'
+import { gravarBatimento, lerBatimento, sessaoEmAndamento } from '../../electron/sessao.ts'
 
 const comPasta = (fn) => () => {
   const pasta = mkdtempSync(path.join(tmpdir(), 'santuario-unit-'))
@@ -52,3 +53,16 @@ test('inicialização automática: instalado registra sozinho; pelo projeto, só
   const remover = decidirInicializacao({ ...base, empacotado: false, argumentos: ['--remover-inicializacao'] })
   assert.equal(remover.ajustes.openAtLogin, false)
 })
+
+test('sinal de vida: só para a sessão aberta desta execução; arquivo ilegível é ignorado', comPasta((pasta) => {
+  const texto = JSON.stringify({ sessoes: [{ id: 's1', situacao: 'encerrada', execucao: 'a' }, { id: 's2', situacao: 'ativa', execucao: 'a' }] })
+  assert.equal(sessaoEmAndamento(texto, 'a'), 's2')
+  assert.equal(sessaoEmAndamento(texto, 'b'), null)
+  assert.equal(sessaoEmAndamento('{"versao":1}', 'a'), null)
+  assert.equal(lerBatimento(pasta), null)
+  gravarBatimento(pasta, 's2', new Date('2026-12-01T10:00:00Z'))
+  assert.deepEqual(lerBatimento(pasta), { sessaoId: 's2', instante: '2026-12-01T10:00:00.000Z' })
+  assert.deepEqual(readdirSync(pasta), ['sessao-batimento.json'])
+  writeFileSync(path.join(pasta, 'sessao-batimento.json'), '{')
+  assert.equal(lerBatimento(pasta), null)
+}))

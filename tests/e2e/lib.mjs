@@ -224,6 +224,7 @@ async function montar(ctx, { args, limiteDeInicio, injetarFalha }) {
     enviar,
     avaliar,
     get saiuCodigo() { return ctx.saiuCodigo },
+    get pid() { return ctx.child.pid },
 
     /** true se o documento ficou oculto (janela ocluída/minimizada) em algum momento. */
     ocultoAlgumaVez: () => avaliar(`window.__vis.some(([, v]) => v !== 'visible')`),

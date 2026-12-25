@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
 import * as comandos from '../../dominio/comandos.ts'
 import { PRIORIDADES, ROTULO_DO_STATUS, STATUS, type Data, type Missao, type Projeto, type Status } from '../../dominio/tipos.ts'
 import { useDados } from '../dados/contexto.ts'
 import { Botao } from '../componentes/Botao'
 import { Campo, Dialogo } from './Dialogo'
 
-const Prioridade = ({ valor, aoMudar, rotulo }: { valor: number; aoMudar: (p: number) => void; rotulo?: string }) => (
+export const Prioridade = ({ valor, aoMudar, rotulo }: { valor: number; aoMudar: (p: number) => void; rotulo?: string }) => (
   <select className="formulario__entrada" aria-label={rotulo} value={valor} onChange={(e) => aoMudar(Number(e.target.value))}>
     {PRIORIDADES.map((p) => (
       <option key={p} value={p}>
@@ -87,7 +87,7 @@ export function DialogoNovaMissao({ projetos, reabrir, aoFechar }: { projetos: P
   )
 }
 
-interface Linha {
+export interface Linha {
   chave: string
   id?: string
   nome: string
@@ -95,28 +95,15 @@ interface Linha {
   prioridade: number
 }
 
-export function DialogoEtapas({ missao, aoFechar }: { missao: Missao; aoFechar: () => void }) {
-  const { executar } = useDados()
-  const vazia = (): Linha => ({ chave: crypto.randomUUID(), nome: '', peso: '', prioridade: 0 })
-  const [linhas, setLinhas] = useState<Linha[]>(() =>
-    missao.etapas.length
-      ? [...missao.etapas].sort((a, b) => a.ordem - b.ordem).map((e) => ({ chave: e.id, id: e.id, nome: e.nome, peso: String(e.peso), prioridade: e.prioridade }))
-      : [vazia()],
-  )
-  const numero = (peso: string) => Number(peso.replace(',', '.'))
-  const soma = linhas.reduce((s, l) => s + Math.round((numero(l.peso) || 0) * 100), 0) / 100
-  const mudar = (chave: string, parte: Partial<Linha>) => setLinhas((atual) => atual.map((l) => (l.chave === chave ? { ...l, ...parte } : l)))
+export const linhaVazia = (): Linha => ({ chave: crypto.randomUUID(), nome: '', peso: '', prioridade: 0 })
+const numeroDoPeso = (peso: string) => Number(peso.replace(',', '.'))
+export const paraEtapas = (linhas: Linha[]) => linhas.map((l) => ({ id: l.id, nome: l.nome, peso: numeroDoPeso(l.peso), prioridade: l.prioridade }))
 
+export function EditorDeEtapas({ linhas, aoMudar }: { linhas: Linha[]; aoMudar: Dispatch<SetStateAction<Linha[]>> }) {
+  const soma = linhas.reduce((total, l) => total + Math.round((numeroDoPeso(l.peso) || 0) * 100), 0) / 100
+  const mudar = (chave: string, parte: Partial<Linha>) => aoMudar((atual) => atual.map((l) => (l.chave === chave ? { ...l, ...parte } : l)))
   return (
-    <Dialogo
-      titulo={`Etapas de "${missao.nome}"`}
-      aoFechar={aoFechar}
-      aoConfirmar={() =>
-        executar((d, agora) =>
-          comandos.definirEtapas(d, missao.id, linhas.map((l) => ({ id: l.id, nome: l.nome, peso: numero(l.peso), prioridade: l.prioridade })), agora),
-        )
-      }
-    >
+    <>
       <div className="etapas-editor__cabecalho">
         <span>Nome</span>
         <span>Peso (%)</span>
@@ -127,17 +114,35 @@ export function DialogoEtapas({ missao, aoFechar }: { missao: Missao; aoFechar: 
           <input className="formulario__entrada" name="etapa-nome" aria-label={`Nome da etapa ${i + 1}`} value={l.nome} onChange={(e) => mudar(l.chave, { nome: e.target.value })} />
           <input className="formulario__entrada" name="etapa-peso" aria-label={`Peso da etapa ${i + 1}`} inputMode="decimal" value={l.peso} onChange={(e) => mudar(l.chave, { peso: e.target.value })} />
           <Prioridade rotulo={`Prioridade da etapa ${i + 1}`} valor={l.prioridade} aoMudar={(p) => mudar(l.chave, { prioridade: p })} />
-          <Botao variante="discreto" aria-label={`Remover etapa ${i + 1}`} disabled={linhas.length === 1} onClick={() => setLinhas((a) => a.filter((x) => x.chave !== l.chave))}>
+          <Botao variante="discreto" aria-label={`Remover etapa ${i + 1}`} disabled={linhas.length === 1} onClick={() => aoMudar((a) => a.filter((x) => x.chave !== l.chave))}>
             ✕
           </Botao>
         </div>
       ))}
-      <Botao variante="secundario" icone="mais" onClick={() => setLinhas((a) => [...a, vazia()])}>
+      <Botao variante="secundario" icone="mais" onClick={() => aoMudar((a) => [...a, linhaVazia()])}>
         Adicionar etapa
       </Botao>
       <p className="etapas-editor__soma" data-soma={soma}>
         Soma dos pesos: {soma}% (deve ser exatamente 100%)
       </p>
+    </>
+  )
+}
+
+export function DialogoEtapas({ missao, aoFechar }: { missao: Missao; aoFechar: () => void }) {
+  const { executar } = useDados()
+  const [linhas, setLinhas] = useState<Linha[]>(() =>
+    missao.etapas.length
+      ? [...missao.etapas].sort((a, b) => a.ordem - b.ordem).map((e) => ({ chave: e.id, id: e.id, nome: e.nome, peso: String(e.peso), prioridade: e.prioridade }))
+      : [linhaVazia()],
+  )
+  return (
+    <Dialogo
+      titulo={`Etapas de "${missao.nome}"`}
+      aoFechar={aoFechar}
+      aoConfirmar={() => executar((d, agora) => comandos.definirEtapas(d, missao.id, paraEtapas(linhas), agora))}
+    >
+      <EditorDeEtapas linhas={linhas} aoMudar={setLinhas} />
     </Dialogo>
   )
 }

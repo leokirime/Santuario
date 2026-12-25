@@ -26,3 +26,16 @@ export function formatarData(data: Data): string {
   const [a, m, d] = data.split('-')
   return `${d}/${m}/${a}`
 }
+
+/** HH:MM:SS. */
+export function formatarRelogio(ms: number): string {
+  const s = Math.floor(ms / 1000)
+  return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(doisDigitos).join(':')
+}
+
+/** "1 h 15 min", "45 min", "1 min 30 s". */
+export function formatarDuracao(ms: number): string {
+  const s = Math.floor(ms / 1000)
+  const partes = [[Math.floor(s / 3600), 'h'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 's']] as const
+  return partes.filter(([n]) => n > 0).map(([n, u]) => `${n} ${u}`).join(' ') || '0 s'
+}

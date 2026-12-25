@@ -111,6 +111,35 @@ export interface Evento {
   impacto?: { antes: number; depois: number }
 }
 
+/** Período em que uma etapa esteve ativa dentro de uma sessão. */
+export interface Trecho {
+  id: string
+  sessaoId: string
+  projetoId: string
+  missaoId: string
+  etapaId: string
+  /** Nomes como estavam na época: o tempo registrado sobrevive a exclusões. */
+  projeto: string
+  missao: string
+  etapa: string
+  inicio: Instante
+  fim: Instante | null
+  duracaoMs: number | null
+}
+
+export interface Sessao {
+  id: string
+  /** Execução do aplicativo que a mantém; outra execução significa encerramento inesperado. */
+  execucao: string
+  inicio: Instante
+  fim: Instante | null
+  planejadaMs: number
+  realizadaMs: number | null
+  excedenteMs: number | null
+  situacao: 'ativa' | 'encerrada' | 'interrompida'
+  trechos: Trecho[]
+}
+
 /** Registro administrativo de exclusão. Não participa de nenhum indicador. */
 export interface Exclusao {
   id: string
@@ -128,6 +157,7 @@ export interface Dados {
   projetos: Projeto[]
   historico: Evento[]
   exclusoes: Exclusao[]
+  sessoes: Sessao[]
   /** Projeto escolhido manualmente quando há empate entre atrasados. */
   escolhaDeBloqueio: string | null
   /** Sessão do Windows em que o resumo inicial já foi apresentado. */
@@ -139,6 +169,7 @@ export const dadosIniciais = (): Dados => ({
   projetos: [],
   historico: [],
   exclusoes: [],
+  sessoes: [],
   escolhaDeBloqueio: null,
   resumoNaSessao: null,
 })

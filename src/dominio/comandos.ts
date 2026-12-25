@@ -28,7 +28,7 @@ import {
 
 export class ErroDeRegra extends Error {}
 
-function exigir(condicao: unknown, mensagem: string): asserts condicao {
+export function exigir(condicao: unknown, mensagem: string): asserts condicao {
   if (!condicao) throw new ErroDeRegra(mensagem)
 }
 
@@ -60,7 +60,7 @@ const trocarMissao = (dados: Dados, projeto: Projeto, missao: Missao): Dados =>
   trocarProjeto(dados, { ...projeto, missoes: projeto.missoes.map((m) => (m.id === missao.id ? missao : m)) })
 const registrar = (dados: Dados, ...eventos: Evento[]): Dados => ({ ...dados, historico: [...dados.historico, ...eventos] })
 
-function exigirExecucaoLiberada(dados: Dados, projetoId: string) {
+export function exigirExecucaoLiberada(dados: Dados, projetoId: string) {
   if (podeExecutar(dados, projetoId)) return
   const s = situacaoDoBloqueio(dados)
   throw new ErroDeRegra(

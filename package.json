@@ -24,7 +24,8 @@
     "capturas": "node tests/e2e/capturas.mjs",
     "inicializacao:ativar": "npm run build && electron . --registrar-inicializacao",
     "inicializacao:desativar": "electron . --remover-inicializacao",
-    "test:bloco-b": "node tests/e2e/bloco-b.mjs"
+    "test:bloco-b": "node tests/e2e/bloco-b.mjs",
+    "test:bloco-c": "node tests/e2e/bloco-c.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

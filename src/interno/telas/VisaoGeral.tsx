@@ -5,10 +5,10 @@ import { pendencias, prazosEmDestaque } from '../../dominio/consultas.ts'
 import { formatarData } from '../../dominio/datas.ts'
 import { BarraDeProgresso } from '../componentes/BarraDeProgresso'
 import { Botao } from '../componentes/Botao'
-import { EstadoProvisorio } from '../componentes/EstadoProvisorio'
 import { Icone } from '../componentes/Icone'
 import { Louros } from '../componentes/Louros'
 import { Painel } from '../componentes/Painel'
+import { Relogio } from '../componentes/Relogio'
 import { Selo } from '../componentes/Selo'
 import { useDados } from '../dados/contexto.ts'
 import type { IdTela } from '../navegacao'
@@ -21,7 +21,7 @@ interface Props {
 /**
  * Visão Geral (concept "Dashboard interno"): o salão do templo ao fundo, com painéis de vidro nas
  * posições aprovadas. Mostra exclusivamente o que está pendente; o que foi concluído fica no
- * Histórico. A Sessão Atual continua provisória (o cronômetro não faz parte deste bloco).
+ * Histórico.
  */
 export function VisaoGeral({ aoNavegar }: Props) {
   const { dados, agora, executar } = useDados()
@@ -126,10 +126,7 @@ export function VisaoGeral({ aoNavegar }: Props) {
         )}
       </Painel>
       <Painel titulo="Sessão Atual" icone="camadas" posicao={{ x: 612, y: 566, largura: 450, altura: 191 }} destaque>
-        <p className="visao__relogio" aria-label="Nenhuma sessão em andamento">
-          --:--:--
-        </p>
-        <EstadoProvisorio />
+        <Relogio compacto />
       </Painel>
       <Painel rotulo="Missões e projetos pendentes" posicao={{ x: 72, y: 797, largura: 1528, altura: 118 }}>
         <div className="visao__rodape">

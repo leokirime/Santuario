@@ -1,85 +1,16 @@
 // Bloco B no aplicativo real: cadastro pela interface, gravação em disco, bloqueio por atraso,
 // reabertura, exclusão, persistência entre partidas, resumo único por sessão e instância única.
 import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import electronPath from 'electron'
-import { RAIZ, RESULTADOS, compilar, gravarRelatorio, iniciar, preservarFalha, sleep } from './lib.mjs'
+import { RAIZ, compilar, gravarRelatorio, sleep } from './lib.mjs'
+import { criarSuite, emDias, exigir } from './ui.mjs'
 
 compilar()
 const perfil = mkdtempSync(path.join(tmpdir(), 'santuario-e2e-dados-'))
-const capturas = path.join(RESULTADOS, 'bloco-b')
-mkdirSync(capturas, { recursive: true })
-const resultados = []
-const exigir = (condicao, mensagem) => {
-  if (!condicao) throw new Error(mensagem)
-}
-const emDias = (n) => {
-  const d = new Date()
-  d.setDate(d.getDate() + n)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-const disco = () => JSON.parse(readFileSync(path.join(perfil, 'dados.json'), 'utf8'))
-
-/** Uma partida do aplicativo sobre o mesmo perfil, já no ambiente interno. */
-async function partida(nome, fn) {
-  let app
-  const r = { nome, ok: false }
-  try {
-    app = await iniciar({ perfil })
-    await app.esperar(`document.querySelector('button') && !document.querySelector('button').disabled`, { motivo: 'botão de entrada' })
-    await app.clicarNoBotao()
-    await app.esperar(`document.querySelector('[data-geral]')`, { motivo: 'Visão Geral com dados', limite: 30000 })
-    r.detalhes = await fn(ui(app))
-    const problemas = app.eventos.filter((e) => /exceção|console\.error|log\.error/.test(e))
-    exigir(!problemas.length, `erros no renderer: ${problemas.join(' | ')}`)
-    r.ok = true
-  } catch (e) {
-    r.motivo = String(e.message ?? e)
-    r.evidencias = await preservarFalha(nome.replaceAll(/\W+/g, '-'), e, app)
-  } finally {
-    if (app) {
-      const limpeza = await app.encerrar()
-      if (!limpeza.limpo) Object.assign(r, { ok: false, motivo: `${r.motivo ?? ''} ${limpeza.detalhes.join('; ')}` })
-    }
-  }
-  resultados.push(r)
-  console.log(`${r.ok ? 'OK  ' : 'FALHA'} ${nome}${r.ok ? '' : ` — ${r.motivo}`}`)
-}
-
-/** Ações de usuário: cliques reais; o preenchimento usa o setter nativo para o React perceber. */
-function ui(app) {
-  const texto = () => app.avaliar(`document.querySelector('.palco').innerText`)
-  const esperarTexto = (t) => app.esperar(`document.querySelector('.palco').innerText.includes(${JSON.stringify(t)})`, { motivo: `texto "${t}"`, limite: 8000 })
-  const botao = async (rotulo, raiz = '.palco') => {
-    const marcado = await app.avaliar(`(() => {
-      document.querySelectorAll('[data-alvo]').forEach((e) => e.removeAttribute('data-alvo'))
-      const b = [...document.querySelectorAll(${JSON.stringify(raiz)} + ' button')].find((x) => (x.getAttribute('aria-label') ?? x.innerText.trim()) === ${JSON.stringify(rotulo)})
-      b?.setAttribute('data-alvo', '')
-      return !!b
-    })()`)
-    exigir(marcado, `botão "${rotulo}" não encontrado`)
-    await app.clicarEm('[data-alvo]')
-  }
-  const preencher = async (seletor, valor, indice = 0) => {
-    const ok = await app.avaliar(`(() => {
-      const e = document.querySelectorAll(${JSON.stringify(seletor)})[${indice}]
-      if (!e) return false
-      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value').set.call(e, ${JSON.stringify(valor)})
-      e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }))
-      return true
-    })()`)
-    exigir(ok, `campo ${seletor} não encontrado`)
-  }
-  const semDialogo = () => app.esperar(`!document.querySelector('[role=dialog]')`, { motivo: 'diálogo fechado', limite: 8000 })
-  const ir = async (tela) => {
-    await app.clicarEm(`[data-tela="${tela}"]:is(button)`)
-    await app.esperar(`document.querySelector('main[data-tela="${tela}"] .painel')`, { motivo: `tela ${tela}`, limite: 8000 })
-  }
-  const capturar = (nome) => app.capturar(path.join(capturas, `${nome}.png`))
-  return { app, texto, esperarTexto, botao, preencher, semDialogo, ir, capturar }
-}
+const { partida, resultados, disco, gravarDisco } = criarSuite('bloco-b', perfil)
 
 async function criarProjeto(u, nome, prazo) {
   await u.botao('Novo Projeto')
@@ -144,7 +75,7 @@ await partida('B1 cadastro, etapas, progresso, salto e regressão', async (u) =>
 const dados = disco()
 dados.projetos[0].prazo = dados.projetos[0].prazoOriginal = emDias(-1)
 dados.resumoNaSessao = 'sessao-anterior'
-writeFileSync(path.join(perfil, 'dados.json'), JSON.stringify(dados))
+gravarDisco(dados)
 
 await partida('B2 persistência, resumo do novo login, bloqueio e reagendamento', async (u) => {
   await u.esperarTexto('Resumo de hoje')

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ROTULO_DA_SITUACAO } from '../../dominio/calculos.ts'
 import { resumoInicial } from '../../dominio/consultas.ts'
 import { formatarData } from '../../dominio/datas.ts'
+import { foiInterrompida, sessaoAberta } from '../../dominio/sessoes.ts'
 import { useDados } from '../dados/contexto.ts'
 import { Dialogo } from './Dialogo'
 
@@ -10,7 +11,7 @@ import { Dialogo } from './Dialogo'
  * lembretes recorrentes: depois disso, só os indicadores das telas.
  */
 export function ResumoInicial() {
-  const { dados, executar } = useDados()
+  const { dados, execucao, executar } = useDados()
   const [resumo, setResumo] = useState<ReturnType<typeof resumoInicial> | null>(null)
   const verificado = useRef(false)
 
@@ -25,7 +26,9 @@ export function ResumoInicial() {
     })
   }, [dados, executar])
 
-  if (!resumo) return null
+  // A decisão sobre uma sessão interrompida vem primeiro.
+  const aberta = sessaoAberta(dados)
+  if (!resumo || (aberta && foiInterrompida(aberta, execucao))) return null
   const grupos = [
     ['Atrasados', resumo.atrasados],
     ['Entregas para hoje', resumo.hoje],

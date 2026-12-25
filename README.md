@@ -1,6 +1,6 @@
 # Santuário
 
-> Status: em desenvolvimento. A base estrutural (**Bloco A**) e as regras de negócio de projetos, missões e etapas (**Bloco B**, ver [`docs/bloco-b.md`](docs/bloco-b.md)) estão implementadas, com dados locais. Sessões e cronômetro ainda não têm funcionalidade. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (decisão de produto pendente).
+> Status: em desenvolvimento. A base estrutural (**Bloco A**), as regras de negócio de projetos, missões e etapas (**Bloco B**, ver [`docs/bloco-b.md`](docs/bloco-b.md)) e as sessões de produtividade (**Bloco C**, ver [`docs/bloco-c.md`](docs/bloco-c.md)) estão implementadas, com dados locais. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (decisão de produto pendente).
 
 Santuário é um aplicativo **desktop local de produtividade para Windows**, desenvolvido com React, Vite, TypeScript e Electron, dedicado a organizar tarefas e apoiar sessões de execução. (Valkyria é o nome da assistente pessoal do autor, não do aplicativo.) A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 
@@ -90,7 +90,7 @@ Ainda não há empacotamento nem instalador.
 assets/referencias/     Imagens e vídeo originais (não editar)
 electron/main.ts        Processo principal do Electron
 src/                    Renderer React
-src/dominio/            Regras de negócio (Bloco B), sem dependência de interface
+src/dominio/            Regras de negócio (Blocos B e C), sem dependência de interface
 src/interno/            Ambiente interno (Bloco A): navegação, layout, componentes e telas
 assets/interno/         Recursos gráficos do ambiente interno (fundo das seis telas)
 scripts/dev.mjs         Inicia o Vite e o Electron em desenvolvimento
@@ -99,7 +99,7 @@ vite.config.ts          Build do renderer e Content-Security-Policy
 tsconfig.*.json         Configurações TypeScript por ambiente
 ```
 
-O renderer roda isolado (`contextIsolation`, `sandbox` e `nodeIntegration: false`). O preload expõe somente ler e gravar os dados locais e identificar a sessão do Windows.
+O renderer roda isolado (`contextIsolation`, `sandbox` e `nodeIntegration: false`). O preload expõe somente ler e gravar os dados locais, identificar a sessão do Windows e a execução atual e avisar do fechamento da janela.
 
 Além disso, o processo principal:
 
@@ -135,11 +135,15 @@ Os concepts incluem elementos ilustrativos que não fazem parte do escopo aprova
 
 ### Funcionalidades (Bloco B)
 
-Projetos, missões e etapas com pesos, prioridades, prazos, bloqueio por atraso, reabertura, exclusão, Histórico, resumo inicial e persistência local: ver [`docs/bloco-b.md`](docs/bloco-b.md), inclusive as interpretações a confirmar. Continuam sem função: Sessões e cronômetro, eventos da Agenda, Configurações, busca, filtros e o sino de notificações.
+Projetos, missões e etapas com pesos, prioridades, prazos, bloqueio por atraso, reabertura, exclusão, Histórico, resumo inicial e persistência local: ver [`docs/bloco-b.md`](docs/bloco-b.md), inclusive as interpretações a confirmar. Continuam sem função: eventos da Agenda, Configurações, busca, filtros e o sino de notificações.
+
+### Sessões (Bloco C)
+
+Cronômetro contínuo por sessão, vinculado a missão e etapa, com troca confirmada, cadastro rápido de missão, restauração após queda, resumo do dia e calendário de foco no Histórico: ver [`docs/bloco-c.md`](docs/bloco-c.md), inclusive as interpretações a confirmar.
 
 ### Pendências (não resolvidas)
 
-- Sessões, cronômetro, eventos da Agenda e Configurações; decisões listadas em [`docs/bloco-b.md`](docs/bloco-b.md).
+- Eventos da Agenda e Configurações; decisões listadas em [`docs/bloco-b.md`](docs/bloco-b.md) e [`docs/bloco-c.md`](docs/bloco-c.md).
 - **Controle definitivo de saída** e **comportamento da saída a partir de outras telas**: hoje a saída 3D parte da imagem do salão, então sair de uma tela que não seja a Visão Geral começa com um corte visual.
 - **Diferenças visuais em relação aos concepts**: tipografia (usam-se fontes do sistema: Palatino Linotype/Georgia e Segoe UI; os arquivos de fonte dos concepts não estão disponíveis); falta a arte da base da sidebar; o fundo da Visão Geral é 16:10 e o concept é 16:9 (o título cai sobre o frontão do templo e aparecem faixas laterais em 16:9); os contadores das abas, o ponto de notificação e os dados não existem; as larguras da sidebar e as geometrias dos cabeçalhos variam entre os concepts e foram aproximadas. Os concepts de Agenda e Projetos não têm louros; eles foram aplicados por determinação do proprietário. O ramo de louro é uma aproximação desenhada à mão em SVG, sem medição de fidelidade ao concept.
 - **Contraste**: o ramo direito do louro e alguns elementos (como o botão desativado "Nova Missão") ficam sobre regiões muito luminosas do fundo oficial, com baixa visibilidade; a arte não foi alterada nem escurecida.
@@ -156,6 +160,7 @@ Dois níveis, separados de propósito:
 | --- | --- | --- |
 | `npm run test:logic` | Regras de negócio (`src/dominio/`), gravação em disco, lógica pura da travessia (`src/travessia/linha-do-tempo.ts`) e da navegação e do perfil único (`src/interno/navegacao.ts`, `perfil.ts`), sem Electron | qualquer ambiente, inclusive CI |
 | `npm run test:bloco-b` | Regras do Bloco B no aplicativo real: cadastro, bloqueio, reabertura, exclusão, persistência entre partidas, resumo único por sessão e instância única | Windows com sessão gráfica |
+| `npm run test:bloco-c` | Sessões no aplicativo real: início vinculado, navegação, janela minimizada, troca, cadastro rápido, queda forçada, restauração, fechamento, calendário e meia-noite | Windows com sessão gráfica |
 | `npm run test:cold-start` | 10 partidas a frio independentes (Electron novo, perfil vazio, clique real, chegada ao interior, encerramento sem processos residuais). `COLD_RUNS=n` muda a quantidade | Windows com sessão gráfica |
 | `npm run test:cycles` | 20 ciclos independentes de interação + entrada, em rodízio de mouse, Enter e Espaço | Windows com sessão gráfica |
 | `npm run test:cleanup` | Teste negativo: falhas durante a inicialização não deixam processo Electron nem perfil temporário | Windows com sessão gráfica |
@@ -178,4 +183,4 @@ O workflow `.github/workflows/verificacao.yml` roda, em runner remoto, apenas `t
 
 ## Estado do projeto
 
-Estão no repositório a documentação, as referências originais, a estrutura técnica, a tela externa, a travessia 3D de entrada e a **ambiente interno** (Bloco A, sete telas navegáveis) e as **regras de projetos e missões** (Bloco B). O cenário externo é exibido inteiro e centralizado, sem distorção; em janelas com proporção diferente da imagem, o espaço restante é um fundo escuro. O botão `Acessar o Santuário` acompanha o cenário, no piso abaixo da escadaria, e responde a mouse e teclado. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.
+Estão no repositório a documentação, as referências originais, a estrutura técnica, a tela externa, a travessia 3D de entrada e a **ambiente interno** (Bloco A, sete telas navegáveis) , as **regras de projetos e missões** (Bloco B) e as **sessões de produtividade** (Bloco C). O cenário externo é exibido inteiro e centralizado, sem distorção; em janelas com proporção diferente da imagem, o espaço restante é um fundo escuro. O botão `Acessar o Santuário` acompanha o cenário, no piso abaixo da escadaria, e responde a mouse e teclado. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.

@@ -1267,3 +1267,192 @@ textarea.formulario__entrada {
 .painel--destaque .painel__corpo {
   overflow: hidden;
 }
+
+/* ---------- Sessões ---------- */
+
+.relogio__area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.relogio {
+  margin: 0;
+  font-size: 92px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: #cfe6ff;
+  text-shadow: 0 0 22px rgb(80 160 255 / 65%);
+}
+
+.relogio__legenda,
+.relogio__atividade {
+  margin: 0;
+  text-align: center;
+}
+
+.relogio__legenda {
+  font-size: 15px;
+  color: var(--texto-suave);
+}
+
+.relogio__atividade {
+  margin-top: 14px;
+  font-family: var(--serifa);
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.relogio__atividade small {
+  display: block;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+.visao .relogio__atividade {
+  margin-top: 2px;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.visao .visao__relogio {
+  font-variant-numeric: tabular-nums;
+}
+
+.duracoes {
+  display: flex;
+  gap: 8px;
+}
+
+.duracoes .botao {
+  height: 38px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+
+.duracoes .botao[aria-pressed='true'] {
+  border-color: var(--ciano);
+  box-shadow: 0 0 12px rgb(43 130 255 / 45%);
+}
+
+.duracoes input {
+  flex: 1;
+  width: 60px;
+}
+
+/* ---------- Calendário de foco ---------- */
+
+.historico__acoes {
+  display: flex;
+  gap: 12px;
+}
+
+.calendario__mes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  font-size: 20px;
+}
+
+.calendario__mes .botao {
+  height: 36px;
+  padding: 0 14px;
+}
+
+.calendario__mes strong {
+  min-width: 220px;
+  text-align: center;
+}
+
+.calendario {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: auto;
+  grid-auto-rows: 80px;
+  gap: 6px;
+  align-content: start;
+}
+
+.calendario__semana {
+  text-align: center;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+.calendario__dia {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 8px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: rgb(5 14 36 / 70%);
+  cursor: pointer;
+}
+
+.calendario__dia small {
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.calendario__dia strong {
+  align-self: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.calendario__dia[aria-pressed='true'] {
+  border-color: var(--ouro);
+  box-shadow: 0 0 12px rgb(214 168 78 / 45%);
+}
+
+.detalhe-do-dia {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 16px;
+}
+
+.detalhe-do-dia p {
+  margin: 0;
+}
+
+.detalhe-do-dia summary {
+  cursor: pointer;
+  color: var(--ciano);
+}
+
+.detalhe-do-dia details ul {
+  margin-top: 10px;
+}
+
+.visao .visao__relogio {
+  line-height: 1.1;
+}
+
+.nova-sessao {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-sessao .formulario__entrada {
+  padding-block: 6px;
+}
+
+.nova-sessao > .botao,
+.nova-sessao .duracoes .botao {
+  flex-shrink: 0;
+  height: 36px;
+  font-size: 16px;
+}

@@ -3,6 +3,7 @@ import fundoTelasInternas from '../../assets/interno/fundo-telas-internas.webp'
 import ambienteInterno from '../../assets/referencias/ambiente-interno.png'
 import { ComDados, ProvedorDeDados } from './dados/ProvedorDeDados'
 import { ResumoInicial } from './dialogos/ResumoInicial'
+import { RestaurarSessao } from './dialogos/sessao'
 import { BarraLateral } from './layout/BarraLateral'
 import { Palco } from './layout/Palco'
 import { TrilhoLateral } from './layout/TrilhoLateral'
@@ -71,6 +72,7 @@ export function AmbienteInterno() {
           )}
           <ComDados>
             <ResumoInicial />
+            <RestaurarSessao />
           </ComDados>
         </ProvedorDeDados>
       </Palco>

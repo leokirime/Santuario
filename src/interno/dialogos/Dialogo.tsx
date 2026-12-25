@@ -4,6 +4,8 @@ import { Botao } from '../componentes/Botao'
 interface Props {
   titulo: string
   confirmar?: string
+  /** Segunda ação no lugar de "Cancelar". */
+  alternativa?: { rotulo: string; aoClicar: () => void }
   aoFechar: () => void
   /** Devolve a mensagem do impedimento, ou `null` para fechar. Sem isto, o diálogo só informa. */
   aoConfirmar?: () => Promise<string | null>
@@ -11,14 +13,16 @@ interface Props {
 }
 
 /** Janela modal sobre o palco: foco no primeiro campo, Esc fecha, erros de regra aparecem aqui. */
-export function Dialogo({ titulo, confirmar = 'Salvar', aoFechar, aoConfirmar, children }: Props) {
+export function Dialogo({ titulo, confirmar = 'Salvar', alternativa, aoFechar, aoConfirmar, children }: Props) {
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const caixa = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
     const anterior = document.activeElement as HTMLElement | null
-    caixa.current?.querySelector<HTMLElement>('input, select, textarea, button')?.focus()
+    // Primeiro campo; sem campos, a ação principal.
+    const alvo = caixa.current?.querySelector<HTMLElement>('input, select, textarea') ?? caixa.current?.querySelector<HTMLElement>('[type=submit]')
+    alvo?.focus()
     return () => anterior?.focus()
   }, [])
 
@@ -51,8 +55,8 @@ export function Dialogo({ titulo, confirmar = 'Salvar', aoFechar, aoConfirmar, c
         )}
         <div className="dialogo__acoes">
           {aoConfirmar && (
-            <Botao variante="secundario" onClick={aoFechar}>
-              Cancelar
+            <Botao variante="secundario" onClick={alternativa?.aoClicar ?? aoFechar}>
+              {alternativa?.rotulo ?? 'Cancelar'}
             </Botao>
           )}
           <Botao variante="primario" type="submit" disabled={enviando}>
