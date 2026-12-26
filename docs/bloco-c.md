@@ -30,12 +30,14 @@
 - Ao suspender ou hibernar o computador, descontar o intervalo e retomar automaticamente a mesma sessão ao voltar. O PR #43 ainda soma esse intervalo. Minimizar ou navegar entre Casas mantém a contagem.
 - Validar os dois fluxos no Windows. Verificar o tempo efetivo no Histórico, a ausência de trechos duplicados e a reentrada sem restauração indevida.
 
+- **Exclusão de projeto (25/12/2026).** Preservar as sessões e seus trechos no Histórico. Se o usuário dedicou 5 h ao projeto, as mesmas 5 h continuam nos totais de foco depois da exclusão.
+
 ## Interpretações adotadas (a confirmar pelo proprietário)
 
 1. O aplicativo não tem botão separado para encerrar a sessão.
 2. O PR #43 também restringe a troca manual de missão durante a sessão ao projeto autorizado e mantém o cadastro rápido liberado. Conferir essa restrição separadamente da regra de início da próxima sessão.
 3. O PR #43 permite restaurar uma sessão de projeto agora bloqueado.
-4. Excluir missão ou projeto **mantém o tempo registrado** nas sessões.
+4. A exclusão individual de uma missão também preserva o tempo registrado no código atual.
 5. Só missões pendentes de projetos ativos podem ser escolhidas; etapas de qualquer status.
 6. O cadastro rápido aceita missão sem etapas (regra do Bloco B), mas é preciso ter ao menos uma para passar a ela.
 7. "Não restaurar" mantém o tempo salvo, marcado como interrompido.
