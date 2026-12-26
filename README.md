@@ -2,7 +2,9 @@
 
 [Documentação mestre](docs/DOCUMENTACAO-MESTRE.md) — consulte as regras aprovadas, as entregas e as pendências antes de planejar ou implementar mudanças.
 
-> Status: em desenvolvimento; o aplicativo não está finalizado nem pronto para distribuição. Estão implementados, com dados locais, a base estrutural (**Bloco A**), as regras de projetos, missões e etapas (**Bloco B**, ver [`docs/bloco-b.md`](docs/bloco-b.md)), as sessões de produtividade (**Bloco C**, ver [`docs/bloco-c.md`](docs/bloco-c.md)), a [Tela Infinita](docs/tela-infinita-implementacao.md) e as [travessias entre Casas](docs/travessias-implementacao.md). O motor da **saída 3D** (#17) parte da Casa atual, mas ainda não há controle de saída na interface (controle lateral aguardando concept e implementação); ele só é acionável por um gatilho de teste.
+A [revisão de 26/12/2026](docs/DOCUMENTACAO-MESTRE.md) define a Fundação, o backlog de um dia, o foco sem etapas, os estudos, a recuperação após falha, o relógio zodiacal e a saída. Consulte os critérios de aceite nos Blocos B e C antes de implementar. A descrição abaixo se refere ao código integrado.
+
+> Status: em desenvolvimento; o aplicativo não está finalizado nem pronto para distribuição. Estão implementados, com dados locais, a base estrutural (**Bloco A**), as regras de projetos, missões e etapas (**Bloco B**, ver [`docs/bloco-b.md`](docs/bloco-b.md)), as sessões de produtividade (**Bloco C**, ver [`docs/bloco-c.md`](docs/bloco-c.md)), a [Tela Infinita](docs/tela-infinita-implementacao.md) e as [travessias entre Casas](docs/travessias-implementacao.md). O motor da **saída 3D** (#17) parte da Casa atual, mas ainda não há controle de saída na interface (arte aprovada, integração pendente); ele só é acionável por um gatilho de teste.
 
 Santuário é um aplicativo **desktop local de produtividade para Windows**, desenvolvido com React, Vite, TypeScript e Electron, dedicado a organizar tarefas e apoiar sessões de execução. (Valkyria é o nome da assistente pessoal do autor, não do aplicativo.) A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 
@@ -157,7 +159,7 @@ A janela não tem moldura nem barra de título nativas: os controles aparecem ao
 ### Pendências (não resolvidas)
 
 - Eventos da Agenda, Configurações e os demais elementos ainda sem função; decisões listadas em [`docs/bloco-b.md`](docs/bloco-b.md) e [`docs/bloco-c.md`](docs/bloco-c.md).
-- **Controle definitivo de saída**: integrar o controle lateral conforme o concept. A saída já parte da Casa atual; hoje só um gatilho de teste a aciona.
+- **Controle definitivo de saída**: integrar o botão na parte inferior da lateral apenas na Visão Geral e em Configurações. A saída já parte da Casa atual; hoje só um gatilho de teste a aciona.
 - **Travessias entre Casas**: aprovação conceitual; a fidelidade visual aguarda avaliação definitiva.
 - **Diferenças visuais em relação aos concepts**: tipografia (usam-se fontes do sistema: Palatino Linotype/Georgia e Segoe UI; os arquivos de fonte dos concepts não estão disponíveis); falta a arte da base da sidebar; o fundo da Visão Geral é 16:10 e o concept é 16:9 (o título cai sobre o frontão do templo e aparecem faixas laterais em 16:9); os contadores das abas, o ponto de notificação e os dados não existem; as larguras da sidebar e as geometrias dos cabeçalhos variam entre os concepts e foram aproximadas. Os concepts de Agenda e Projetos não têm louros; eles foram aplicados por determinação do proprietário. O ramo de louro é uma aproximação desenhada à mão em SVG, sem medição de fidelidade ao concept.
 - **Contraste**: o ramo direito do louro e alguns elementos (como o botão desativado "Nova Missão") ficam sobre regiões muito luminosas do fundo oficial, com baixa visibilidade; a arte não foi alterada nem escurecida.
