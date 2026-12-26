@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { percentual, todasAsMissoes } from '../../dominio/calculos.ts'
-import { formatarData, formatarDuracao } from '../../dominio/datas.ts'
+import { dataDe, formatarData, formatarDuracao } from '../../dominio/datas.ts'
 import { tempoTotal } from '../../dominio/sessoes.ts'
 import type { Evento, Missao, Projeto } from '../../dominio/tipos.ts'
 import { Abas } from '../componentes/Abas'
@@ -134,7 +134,7 @@ export function Historico() {
                 {projetos.map((p) => (
                   <li key={p.id}>
                     <span>
-                      Projeto {p.nome} <small>concluído em {formatarData(p.concluidoEm!.slice(0, 10))}</small>
+                      Projeto {p.nome} <small>concluído em {formatarData(dataDe(new Date(p.concluidoEm!)))}</small>
                     </span>
                     <Botao aria-label={`Reabrir projeto ${p.nome} com nova missão`} onClick={() => setAberto({ tipo: 'nova-missao', projeto: p })}>
                       Reabrir com missão

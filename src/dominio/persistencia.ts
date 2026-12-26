@@ -26,3 +26,16 @@ export function interpretarDados(texto: string | null): Dados {
   if (!valido) throw new Error('Formato de dados não reconhecido.')
   return d
 }
+
+/** Só usar a reserva se o principal estiver ausente ou tiver sintaxe JSON inválida.
+ * Uma versão futura ou estrutura desconhecida deve impedir a gravação automática.
+ */
+export function carregarDados(principal: string | null, reserva: string | null): Dados {
+  if (principal === null) return interpretarDados(reserva)
+  try {
+    return interpretarDados(principal)
+  } catch (erro) {
+    if (erro instanceof SyntaxError && reserva !== null) return interpretarDados(reserva)
+    throw erro
+  }
+}

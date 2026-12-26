@@ -16,13 +16,15 @@ export function lerDados(pasta: string): Leitura {
   return { principal: lerSeExistir(principal), reserva: lerSeExistir(`${principal}.bak`) }
 }
 
-function eJson(texto: string) {
+function versaoReconhecida(texto: string) {
+  let dados: { versao?: unknown } | null
   try {
-    JSON.parse(texto)
-    return true
+    dados = JSON.parse(texto)
   } catch {
     return false
   }
+  if (dados?.versao !== 1) throw new Error('Arquivo principal de versão desconhecida. Gravação cancelada.')
+  return true
 }
 
 /**
@@ -37,7 +39,7 @@ export function gravarDados(pasta: string, texto: unknown): void {
   const principal = path.join(pasta, 'dados.json')
   const anterior = lerSeExistir(principal)
   if (anterior !== null) {
-    if (eJson(anterior)) copyFileSync(principal, `${principal}.bak`)
+    if (versaoReconhecida(anterior)) copyFileSync(principal, `${principal}.bak`)
     else renameSync(principal, `${principal}.corrompido-${Date.now()}`)
   }
   const temporario = `${principal}.tmp`

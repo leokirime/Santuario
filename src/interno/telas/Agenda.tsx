@@ -1,6 +1,6 @@
 import { ROTULO_DA_SITUACAO } from '../../dominio/calculos.ts'
 import { prazosEmDestaque } from '../../dominio/consultas.ts'
-import { dataDe, formatarData, somarDias } from '../../dominio/datas.ts'
+import { dataDe, formatarData, semanaDe } from '../../dominio/datas.ts'
 import { Abas } from '../componentes/Abas'
 import { Botao, INDISPONIVEL } from '../componentes/Botao'
 import { CartaoDeIndicador } from '../componentes/CartaoDeIndicador'
@@ -18,7 +18,7 @@ const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 export function Agenda() {
   const { dados, agora } = useDados()
   const hoje = dataDe(agora)
-  const semana = Array.from({ length: 7 }, (_, i) => somarDias(hoje, i))
+  const semana = semanaDe(agora)
   const prazos = [
     ...dados.projetos.filter((p) => !p.concluidoEm).map((p) => ({ id: p.id, prazo: p.prazo, nome: `Projeto ${p.nome}` })),
     ...dados.projetos.flatMap((p) => p.missoes.filter((m) => !m.concluidaEm).map((m) => ({ id: m.id, prazo: m.prazo, nome: `Missão ${m.nome}` }))),
@@ -62,7 +62,7 @@ export function Agenda() {
           {semana.map((data, i) => (
             <section key={data} aria-label={formatarData(data)}>
               <h3>
-                {i === 0 ? 'Hoje' : DIAS[new Date(`${data}T12:00:00`).getDay()]} <small>{formatarData(data).slice(0, 5)}</small>
+                {data === hoje ? 'Hoje' : DIAS[i]} <small>{formatarData(data).slice(0, 5)}</small>
               </h3>
               <ul className="itens">
                 {prazos
