@@ -1148,6 +1148,46 @@ input:focus-visible {
   font-size: 14px;
 }
 
+.semana section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.semana .itens {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.semana__marca {
+  margin: 0 0 10px;
+  min-height: 2.6em;
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+/* Prazo: marcador discreto, sem reservar horário. */
+.semana__prazo::before {
+  content: '◆';
+  color: var(--ciano);
+}
+
+.semana__folga {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.semana__folga[aria-pressed='true'] {
+  border-color: var(--ciano);
+  color: inherit;
+}
+
 /* ---------- Diálogos e formulários ---------- */
 
 .dialogo-fundo {

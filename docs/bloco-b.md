@@ -40,7 +40,7 @@ A [Documentação Mestre](DOCUMENTACAO-MESTRE.md) reúne as decisões de produto
 8. A exclusão remove os eventos do item e gera um registro administrativo. As sessões ficam armazenadas separadamente. Ao excluir o projeto, o Histórico preserva o tempo de foco de suas missões.
 9. **Composição da Visão Geral**, nos painéis já aprovados: "Meta do Dia" virou "Progresso Geral"; "Agenda de Hoje", "Prazos Próximos"; "Resumo da Semana", "Atrasos e Bloqueios"; o rodapé mostra não iniciadas, projetos pendentes e em andamento. O Bloco C integrou a sessão ativa ao painel "Sessão Atual".
 10. **Filtros de Missões**: "Projetos" (todas as pendentes, aberto por padrão), "Hoje" (vence hoje ou já venceu), "Esta Semana" (até sete dias). "Favoritas" não foi solicitado e continua sem função.
-11. A Agenda mostra os prazos dos próximos sete dias e os prazos em destaque.
+11. A Agenda mostra os prazos da semana (domingo a sábado) e os prazos em destaque, inclusive os atrasados.
 12. O resumo inicial aparece na primeira chegada ao ambiente interno em cada sessão do Windows, e só se houver algo a informar.
 
 ## Regras confirmadas após a integração
@@ -64,8 +64,8 @@ A [Documentação Mestre](DOCUMENTACAO-MESTRE.md) reúne as decisões de produto
 ## Pendências após a integração
 
 - **Adequação.** Validar a Fundação e a retirada dos níveis de atraso posteriores ao dia de backlog.
-- **Validações.** Bloquear a exclusão individual da última missão e validar os prazos no cadastro e na edição de missões e projetos, inclusive no cadastro rápido.
-- **Cadastro de projeto.** Implementar a primeira missão obrigatória no cadastro. Preservar os registros antigos e os estados “Sem missões” e “Sem etapas”.
+- **Validações.** Bloquear a exclusão individual da última missão e validar os prazos no cadastro e na edição de missões e projetos, inclusive no cadastro rápido. Implementado na [consolidação de 25/12](consolidacao-2026-12-25.md), em revisão.
+- **Cadastro de projeto.** Implementar a primeira missão obrigatória no cadastro. Preservar os registros antigos e os estados “Sem missões” e “Sem etapas”. Implementado na mesma consolidação, em revisão.
 
 ## Fora deste bloco
 

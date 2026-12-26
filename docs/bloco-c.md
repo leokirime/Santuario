@@ -24,6 +24,8 @@
 
 ## Decisões aprovadas após o PR #43
 
+**Estado.** A [consolidação de 25/12](consolidacao-2026-12-25.md), em revisão, implementa a contagem igual em Sessões e Histórico, o desconto da suspensão e da hibernação e o encerramento pelo portal. Missão sem etapas, estudos e relógio de chamas não estão implementados; ver [o levantamento](divergencias-2026-12-26.md). As frases sobre o "PR #43" abaixo descrevem o comportamento anterior. A validação física da hibernação continua pendente.
+
 - **Bloqueio e recuperação (26/12/2026).** Preservar a atividade e o cronômetro se surgir atraso. Durante o bloqueio, a próxima troca manual ou nova sessão só permite uma missão do projeto prioritário. Resolver primeiro o vencimento mais antigo. Em empate, Kirime escolhe. O início continua manual.
 - **Falha inesperada.** Oferecer “Restaurar sessão” mesmo se outro projeto entrou em atraso. Recuperar a atividade e os dados salvos na mesma sessão, descontando o período desligado. A próxima troca ou nova sessão volta a consultar o bloqueio.
 - **Missões e estudos.** Permitir foco na missão sem etapa e, no caso de estudos, diretamente no assunto. A troca confirmada entre ambos inicia um trecho sem reiniciar o relógio. Registrar o assunto, o subtítulo opcional, a duração planejada e o tempo realizado. Salvar automaticamente o resumo opcional, editável durante o estudo, ao encerrar e posteriormente pelo Histórico. Permitir reutilizar ou cadastrar assuntos e subtítulos dentro de Sessões. A meta de estudos é única por semana.
@@ -62,4 +64,4 @@ Aviso visual de meta atingida, pausa, sessão livre, criação rápida de projet
 
 ## Testes
 
-`npm run test:logic` (regras) e `npm run test:bloco-c` (aplicativo real: início, navegação, janela minimizada, troca, cadastro rápido, queda forçada, restauração, fechamento, calendário e meia-noite). O desligamento do Windows e a suspensão não são testados.
+`npm run test:logic` (regras) e `npm run test:bloco-c` (aplicativo real: início, navegação, janela minimizada, troca, cadastro rápido, queda forçada, restauração, fechamento, calendário e meia-noite). `npm run test:consolidacao` cobre suspensão e retomada (eventos emitidos pelo teste, sem suspender o computador), minimização, saída pelo portal e contagem. O desligamento e a hibernação reais do Windows não são testados.

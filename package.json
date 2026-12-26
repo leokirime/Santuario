@@ -27,7 +27,9 @@
     "test:bloco-b": "node tests/e2e/bloco-b.mjs",
     "test:bloco-c": "node tests/e2e/bloco-c.mjs",
     "test:janela": "node tests/e2e/janela.mjs",
-    "test:travessias": "node tests/e2e/travessias.mjs"
+    "test:travessias": "node tests/e2e/travessias.mjs",
+    "test:agenda": "node tests/e2e/agenda.mjs",
+    "test:consolidacao": "node tests/e2e/consolidacao.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

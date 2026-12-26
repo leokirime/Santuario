@@ -21,11 +21,11 @@ export function criarSuite(nomeDaSuite, perfil) {
   const gravarDisco = (dados) => writeFileSync(arquivo, JSON.stringify(dados))
 
   /** Uma partida do aplicativo sobre o perfil da suíte, já no ambiente interno. */
-  async function partida(nome, fn) {
+  async function partida(nome, fn, { desvio } = {}) {
     let app
     const r = { nome, ok: false }
     try {
-      app = await iniciar({ perfil })
+      app = await iniciar({ perfil, desvio })
       await app.esperar(`document.querySelector('button') && !document.querySelector('button').disabled`, { motivo: 'botão de entrada' })
       await app.clicarNoBotao()
       await app.esperar(`document.querySelector('[data-geral]')`, { motivo: 'Visão Geral com dados', limite: 30000 })

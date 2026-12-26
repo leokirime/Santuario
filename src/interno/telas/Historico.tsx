@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { percentual, todasAsMissoes } from '../../dominio/calculos.ts'
-import { formatarData, formatarDuracao } from '../../dominio/datas.ts'
+import { dataDe, formatarData, formatarDuracao } from '../../dominio/datas.ts'
 import { tempoTotal } from '../../dominio/sessoes.ts'
 import type { Evento, Missao, Projeto } from '../../dominio/tipos.ts'
 import { Abas } from '../componentes/Abas'
@@ -97,7 +97,7 @@ export function Historico() {
       ) : (
         <>
           <CartaoDeIndicador icone="cronometro" rotulo="Tempo total de foco" valor={formatarDuracao(tempoTotal(dados, { execucao, batimento, agora }))} posicao={{ x: 284, y: 190, largura: 330, altura: 91 }} />
-          <CartaoDeIndicador icone="confirmado" rotulo="Sessões concluídas" valor={String(dados.sessoes.filter((s) => s.situacao !== 'ativa').length)} posicao={{ x: 636, y: 190, largura: 320, altura: 91 }} />
+          <CartaoDeIndicador icone="confirmado" rotulo="Sessões realizadas" valor={String(dados.sessoes.length)} posicao={{ x: 636, y: 190, largura: 320, altura: 91 }} />
           <CartaoDeIndicador icone="chama" rotulo="Sequência atual" tom="violeta" posicao={{ x: 977, y: 190, largura: 320, altura: 91 }} />
           <CartaoDeIndicador icone="alvo" rotulo="Taxa média de foco" tom="ouro" posicao={{ x: 1321, y: 190, largura: 320, altura: 91 }} />
 
@@ -134,7 +134,7 @@ export function Historico() {
                 {projetos.map((p) => (
                   <li key={p.id}>
                     <span>
-                      Projeto {p.nome} <small>concluído em {formatarData(p.concluidoEm!.slice(0, 10))}</small>
+                      Projeto {p.nome} <small>concluído em {formatarData(dataDe(new Date(p.concluidoEm!)))}</small>
                     </span>
                     <Botao aria-label={`Reabrir projeto ${p.nome} com nova missão`} onClick={() => setAberto({ tipo: 'nova-missao', projeto: p })}>
                       Reabrir com missão

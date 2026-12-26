@@ -15,10 +15,10 @@ const ref = (agora, execucao = 'a', batimento = null) => ({ agora, execucao, bat
 
 /** Um projeto com duas missões (Contrato e Concept), cada uma com uma etapa. */
 function cenario(prazo = '2026-12-31') {
-  let d = c.criarProjeto(dadosIniciais(), { nome: 'P', prazo }, T0)
+  let d = c.criarProjeto(dadosIniciais(), { nome: 'P', prazo, missao: { nome: 'Contrato', prioridade: 0, prazo } }, T0)
   const projetoId = d.projetos[0].id
   for (const nome of ['Contrato', 'Concept']) {
-    d = c.criarMissao(d, projetoId, { nome, prioridade: 0, prazo }, T0)
+    if (nome !== 'Contrato') d = c.criarMissao(d, projetoId, { nome, prioridade: 0, prazo }, T0)
     d = c.definirEtapas(d, d.projetos[0].missoes.at(-1).id, [{ nome: `Etapa de ${nome}`, peso: 100, prioridade: 0 }], T0)
   }
   const [contrato, concept] = d.projetos[0].missoes.map((m) => ({ projetoId, missaoId: m.id, etapaId: m.etapas[0].id }))
@@ -128,6 +128,48 @@ test('sessão que atravessa a meia-noite é repartida entre as datas sem ser enc
   assert.equal(s.tempoTotal(x, agora), 75 * MIN)
 })
 
+const porData = (dados, agora) => [...s.totaisPorDia(dados, ref(agora))]
+const dia = (texto) => new Date(texto)
+
+test('iniciada antes da meia-noite e encerrada depois: uma sessão, repartida entre dois dias, meses e anos', () => {
+  const { d, contrato } = cenario('2027-01-31')
+  let x = iniciar(d, contrato, 25, dia('2026-12-31T23:50:00'))
+  x = s.encerrarAoFechar(x, 'a', dia('2027-01-01T00:20:00'))
+  assert.equal(x.sessoes.length, 1)
+  assert.equal(x.sessoes[0].realizadaMs, 30 * MIN)
+  assert.deepEqual(porData(x, dia('2027-01-02T12:00:00')), [['2026-12-31', 10 * MIN], ['2027-01-01', 20 * MIN]])
+})
+
+test('troca de missão dos dois lados da meia-noite: cada dia soma só o que aconteceu nele', () => {
+  const { d, contrato, concept } = cenario()
+  let x = iniciar(d, contrato, 60, dia('2026-12-01T23:40:00'))
+  x = s.trocarAtividade(x, concept, 'a', dia('2026-12-01T23:55:00'))
+  x = s.trocarAtividade(x, contrato, 'a', dia('2026-12-02T00:10:00'))
+  x = s.encerrarAoFechar(x, 'a', dia('2026-12-02T00:25:00'))
+  const fim = ref(dia('2026-12-02T12:00:00'))
+  const missoes = (data) => s.resumoDoDia(x, data, fim).missoes.map((m) => [m.missao, m.ms / MIN])
+  assert.deepEqual(missoes('2026-12-01'), [['Contrato', 15], ['Concept', 5]])
+  assert.deepEqual(missoes('2026-12-02'), [['Contrato', 15], ['Concept', 10]])
+})
+
+test('suspensão que atravessa a meia-noite não conta em nenhum dos dois dias', () => {
+  const { d, contrato } = cenario()
+  let x = iniciar(d, contrato, 60, dia('2026-12-01T23:30:00'))
+  x = s.descontarSuspensao(x, 'a', dia('2026-12-01T23:45:00').getTime(), dia('2026-12-02T00:30:00').getTime())
+  x = s.encerrarAoFechar(x, 'a', dia('2026-12-02T00:45:00'))
+  assert.deepEqual(porData(x, dia('2026-12-02T12:00:00')), [['2026-12-01', 15 * MIN], ['2026-12-02', 15 * MIN]])
+})
+
+test('queda antes da meia-noite e restauração no dia seguinte: o período desligado não entra', () => {
+  const { d, contrato } = cenario()
+  const x = iniciar(d, contrato, 60, dia('2026-12-01T23:40:00'))
+  const batimento = { sessaoId: x.sessoes[0].id, instante: dia('2026-12-01T23:50:00').toISOString() }
+  let y = s.restaurarSessao(x, ref(dia('2026-12-02T08:00:00'), 'b', batimento))
+  y = s.encerrarAoFechar(y, 'b', dia('2026-12-02T08:05:00'))
+  assert.equal(y.sessoes.length, 1)
+  assert.deepEqual(porData(y, dia('2026-12-02T12:00:00')), [['2026-12-01', 10 * MIN], ['2026-12-02', 5 * MIN]])
+})
+
 test('as somas fecham exatamente, mesmo com instantes quebrados', () => {
   const { d, contrato, concept } = cenario()
   const quebrado = (seg) => new Date(T0.getTime() + seg * 1000 + 999)
@@ -143,16 +185,16 @@ test('as somas fecham exatamente, mesmo com instantes quebrados', () => {
 
 test('bloqueio do Bloco B: sessão e troca só no projeto autorizado; cadastro rápido não contorna', () => {
   const { d, contrato } = cenario('2026-12-05')
-  let x = c.criarProjeto(d, { nome: 'Outro', prazo: '2026-12-31' }, T0)
+  let x = c.criarProjeto(d, { nome: 'Outro', prazo: '2026-12-31', missao: { nome: 'x', prioridade: 0, prazo: '2026-12-31' } }, T0)
   const outro = x.projetos[1].id
   const agora = new Date('2026-12-07T09:00:00')
   x = s.cadastrarMissaoRapida(x, outro, { nome: 'Nova', prioridade: 1, prazo: '2026-12-31' }, [{ nome: 'u', peso: 100, prioridade: 0 }], agora)
-  const nova = x.projetos[1].missoes[0]
+  const nova = x.projetos[1].missoes.at(-1)
   const destino = { projetoId: outro, missaoId: nova.id, etapaId: nova.etapas[0].id }
   assert.throws(() => iniciar(x, destino, 30, agora), regra('bloqueada'))
   x = iniciar(x, contrato, 30, agora)
   assert.throws(() => s.trocarAtividade(x, destino, 'a', min(1, agora)), regra('bloqueada'))
-  assert.equal(x.projetos[1].missoes[0].etapas[0].status, 'nao-iniciada')
+  assert.equal(x.projetos[1].missoes.at(-1).etapas[0].status, 'nao-iniciada')
 })
 
 test('cadastro rápido: só em projeto existente, com as regras do Bloco B, tudo ou nada', () => {
@@ -181,8 +223,9 @@ test('dados do Bloco B (sem sessões) são carregados sem perda', () => {
   const { d } = cenario()
   const antigo = JSON.parse(JSON.stringify(d))
   delete antigo.sessoes
+  delete antigo.agenda
   const lido = interpretarDados(JSON.stringify(antigo))
-  assert.deepEqual(lido, { ...antigo, sessoes: [] })
+  assert.deepEqual(lido, { ...antigo, sessoes: [], agenda: { semanas: [], compromissos: [], folgas: [] } })
   assert.throws(() => interpretarDados(JSON.stringify({ ...antigo, sessoes: [{}] })), /não reconhecido/)
 })
 

@@ -39,3 +39,9 @@ export function formatarDuracao(ms: number): string {
   const partes = [[Math.floor(s / 3600), 'h'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 's']] as const
   return partes.filter(([n]) => n > 0).map(([n, u]) => `${n} ${u}`).join(' ') || '0 s'
 }
+
+/** Semana do calendário local, de domingo a sábado. */
+export function semanaDe(instante: Date): Data[] {
+  const domingo = somarDias(dataDe(instante), -instante.getDay())
+  return Array.from({ length: 7 }, (_, i) => somarDias(domingo, i))
+}

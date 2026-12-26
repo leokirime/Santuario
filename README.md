@@ -2,7 +2,7 @@
 
 [Documentação mestre](docs/DOCUMENTACAO-MESTRE.md) — consulte as regras aprovadas, as entregas e as pendências antes de planejar ou implementar mudanças.
 
-A [revisão de 26/12/2026](docs/DOCUMENTACAO-MESTRE.md) define a Fundação, o backlog de um dia, o foco sem etapas, os estudos, a recuperação após falha, o relógio zodiacal e a saída. Consulte os critérios de aceite nos Blocos B e C antes de implementar. A descrição abaixo se refere ao código integrado.
+A [revisão de 26/12/2026](docs/DOCUMENTACAO-MESTRE.md) define a Fundação, o backlog de um dia, o foco sem etapas, os estudos, a recuperação após falha, o relógio zodiacal e a saída. Consulte os critérios de aceite nos Blocos B e C antes de implementar. A descrição abaixo inclui a [consolidação de 25/12](docs/consolidacao-2026-12-25.md). Nas decisões de 26/12, o que já existe e o que falta está em [`docs/divergencias-2026-12-26.md`](docs/divergencias-2026-12-26.md).
 
 > Status: em desenvolvimento; o aplicativo não está finalizado nem pronto para distribuição. Estão implementados, com dados locais, a base estrutural (**Bloco A**), as regras de projetos, missões e etapas (**Bloco B**, ver [`docs/bloco-b.md`](docs/bloco-b.md)), as sessões de produtividade (**Bloco C**, ver [`docs/bloco-c.md`](docs/bloco-c.md)), a [Tela Infinita](docs/tela-infinita-implementacao.md) e as [travessias entre Casas](docs/travessias-implementacao.md). O motor da **saída 3D** (#17) parte da Casa atual, mas ainda não há controle de saída na interface (arte aprovada, integração pendente); ele só é acionável por um gatilho de teste.
 
@@ -142,7 +142,11 @@ Os concepts incluem elementos ilustrativos que não fazem parte do escopo aprova
 
 ### Funcionalidades (Bloco B)
 
-Projetos, missões e etapas com pesos, prioridades, prazos, bloqueio por atraso, reabertura, exclusão, Histórico, resumo inicial e persistência local: ver [`docs/bloco-b.md`](docs/bloco-b.md), inclusive as interpretações a confirmar. Continuam sem função: eventos da Agenda, Configurações, busca, filtros e o sino de notificações.
+Projetos, missões e etapas com pesos, prioridades, prazos, bloqueio por atraso, reabertura, exclusão, Histórico, resumo inicial e persistência local: ver [`docs/bloco-b.md`](docs/bloco-b.md), inclusive as interpretações a confirmar. Continuam sem função: Configurações, busca, filtros e o sino de notificações.
+
+### Agenda
+
+Semana de domingo a sábado com CLT, feriados nacionais, folgas, compromissos pessoais, prazos, metas semanais e revisão de domingo: ver [`docs/consolidacao-2026-12-25.md`](docs/consolidacao-2026-12-25.md). Navegação entre semanas, visões de lista e mês, mini-calendário e indicadores do topo continuam sem função.
 
 ### Sessões (Bloco C)
 
@@ -158,7 +162,7 @@ A janela não tem moldura nem barra de título nativas: os controles aparecem ao
 
 ### Pendências (não resolvidas)
 
-- Eventos da Agenda, Configurações e os demais elementos ainda sem função; decisões listadas em [`docs/bloco-b.md`](docs/bloco-b.md) e [`docs/bloco-c.md`](docs/bloco-c.md).
+- Navegação entre semanas e visões da Agenda, Configurações e os demais elementos ainda sem função; decisões listadas em [`docs/bloco-b.md`](docs/bloco-b.md) e [`docs/bloco-c.md`](docs/bloco-c.md).
 - **Controle definitivo de saída**: integrar o botão na parte inferior da lateral apenas na Visão Geral e em Configurações. A saída já parte da Casa atual; hoje só um gatilho de teste a aciona.
 - **Travessias entre Casas**: aprovação conceitual; a fidelidade visual aguarda avaliação definitiva.
 - **Diferenças visuais em relação aos concepts**: tipografia (usam-se fontes do sistema: Palatino Linotype/Georgia e Segoe UI; os arquivos de fonte dos concepts não estão disponíveis); falta a arte da base da sidebar; o fundo da Visão Geral é 16:10 e o concept é 16:9 (o título cai sobre o frontão do templo e aparecem faixas laterais em 16:9); os contadores das abas, o ponto de notificação e os dados não existem; as larguras da sidebar e as geometrias dos cabeçalhos variam entre os concepts e foram aproximadas. Os concepts de Agenda e Projetos não têm louros; eles foram aplicados por determinação do proprietário. O ramo de louro é uma aproximação desenhada à mão em SVG, sem medição de fidelidade ao concept.
@@ -177,6 +181,8 @@ Dois níveis, separados de propósito:
 | `npm run test:logic` | Regras de negócio (`src/dominio/`), gravação em disco, lógica pura da travessia (`src/travessia/linha-do-tempo.ts`) e da navegação e do perfil único (`src/interno/navegacao.ts`, `perfil.ts`), sem Electron | qualquer ambiente, inclusive CI |
 | `npm run test:bloco-b` | Regras do Bloco B no aplicativo real: cadastro, bloqueio, reabertura, exclusão, persistência entre partidas, resumo único por sessão e instância única | Windows com sessão gráfica |
 | `npm run test:bloco-c` | Sessões no aplicativo real: início vinculado, navegação, janela minimizada, troca, cadastro rápido, queda forçada, restauração, fechamento, calendário e meia-noite | Windows com sessão gráfica |
+| `npm run test:agenda` | Agenda no aplicativo real, com os dias simulados dentro da página: domingo, metas, CLT, feriado, folga, compromisso, prazo e semana livre | Windows com sessão gráfica |
+| `npm run test:consolidacao` | Suspensão e retomada (eventos emitidos pelo teste), minimização, saída pelo portal, contagem igual em Sessões e Histórico e exclusão de projeto | Windows com sessão gráfica |
 | `npm run test:janela` | Tela Infinita (J1–J22) na janela real, com mouse e teclado do Windows. **Não use o computador durante a execução**; a suíte espera ele ficar parado para começar | Windows com sessão gráfica |
 | `npm run test:travessias` | Travessias entre Casas no aplicativo real: 42 combinações, durações, repetição, teclado, sessão, janela, contingências, recursos e memória, portal. Os itens N usam o teclado do Windows | Windows com sessão gráfica |
 | `npm run test:cold-start` | 10 partidas a frio independentes (Electron novo, perfil vazio, clique real, chegada ao interior, encerramento sem processos residuais). `COLD_RUNS=n` muda a quantidade | Windows com sessão gráfica |

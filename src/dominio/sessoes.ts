@@ -113,7 +113,23 @@ export function trocarAtividade(dados: Dados, destino: Atividade, execucao: stri
   return trocarSessao(d, { ...s, trechos: [...s.trechos.slice(0, -1), fecharTrecho(atual, ms), abrirTrecho(s.id, vinculo, ms)] })
 }
 
-/** Fechamento normal do aplicativo. Sem sessão desta execução, nada muda. */
+/**
+ * O computador esteve suspenso ou hibernado entre `de` e `ate`: o trecho termina quando ele dormiu
+ * e a mesma atividade recomeça quando ele voltou. A sessão continua sendo a mesma.
+ */
+export function descontarSuspensao(dados: Dados, execucao: string, de: number, ate: number): Dados {
+  const s = sessaoAberta(dados)
+  if (!s || s.execucao !== execucao) return dados
+  const atual = trechoAtual(s)
+  const corte = Math.max(Date.parse(atual.inicio), emSegundos(de))
+  const volta = Math.max(corte, emSegundos(ate))
+  if (volta === corte) return dados
+  const { projetoId, missaoId, etapaId, projeto, missao, etapa } = atual
+  const retomado = abrirTrecho(s.id, { projetoId, missaoId, etapaId, projeto, missao, etapa }, volta)
+  return trocarSessao(dados, { ...s, trechos: [...s.trechos.slice(0, -1), fecharTrecho(atual, corte), retomado] })
+}
+
+/** Fechamento normal (janela ou portal). Sem sessão desta execução, nada muda. */
 export function encerrarAoFechar(dados: Dados, execucao: string, agora: Date): Dados {
   const s = sessaoAberta(dados)
   return s && s.execucao === execucao ? trocarSessao(dados, encerrar(s, emSegundos(agora.getTime()), 'encerrada')) : dados

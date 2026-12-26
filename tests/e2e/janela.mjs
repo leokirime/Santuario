@@ -16,8 +16,7 @@ const TELAS = ['visao-geral', 'missoes', 'projetos', 'agenda', 'sessoes', 'histo
 
 const perfil = mkdtempSync(path.join(tmpdir(), 'santuario-e2e-janela-'))
 const agora = new Date()
-let dados = c.criarProjeto(dadosIniciais(), { nome: 'Templo', prazo: emDias(40) }, agora)
-dados = c.criarMissao(dados, dados.projetos[0].id, { nome: 'Contrato', prioridade: 0, prazo: emDias(30) }, agora)
+let dados = c.criarProjeto(dadosIniciais(), { nome: 'Templo', prazo: emDias(40), missao: { nome: 'Contrato', prioridade: 0, prazo: emDias(30) } }, agora)
 dados = c.definirEtapas(dados, dados.projetos[0].missoes[0].id, [{ nome: 'Redação', peso: 100, prioridade: 0 }], agora)
 writeFileSync(path.join(perfil, 'dados.json'), JSON.stringify(dados))
 const disco = () => JSON.parse(readFileSync(path.join(perfil, 'dados.json'), 'utf8'))

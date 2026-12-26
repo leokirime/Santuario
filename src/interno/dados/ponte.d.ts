@@ -6,5 +6,6 @@ interface Window {
     sessaoDoWindows: () => Promise<string>
     execucao: () => Promise<{ execucao: string; batimento: { sessaoId: string; instante: string } | null }>
     aoEncerrar: (ouvinte: () => void) => void
+    aoRetomar: (ouvinte: (de: number, ate: number) => void) => void
   }
 }

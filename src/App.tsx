@@ -3,6 +3,7 @@ import ambienteInterno from '../assets/referencias/ambiente-interno.png'
 import portalExterno from '../assets/referencias/portal-externo.png'
 import { AmbienteInterno } from './interno/AmbienteInterno'
 import { arteDaTela } from './interno/artes'
+import { encerrarSessaoAoSair } from './interno/dados/repositorio.ts'
 import { TELA_INICIAL, type IdTela } from './interno/navegacao'
 import { ControlesDaJanela } from './janela/ControlesDaJanela'
 import { Travessia } from './travessia/Travessia'
@@ -47,9 +48,16 @@ export function App() {
   // Cada transição só parte do estado esperado: repetições e eventos fora de hora não reiniciam
   // nem sobrepõem animações.
   const entrar = () => setEstado((atual) => (atual === 'exterior' ? 'entrando' : atual))
-  // A saída não se sobrepõe a uma travessia entre Casas.
+  // A saída não se sobrepõe a uma travessia entre Casas. Antes da cena, a sessão de foco é
+  // encerrada e gravada; se a gravação falhar, fica tudo como está e o aviso aparece na tela.
+  const encerrando = useRef(false)
   const sair = useCallback(() => {
-    if (!cruzandoAgora.current) setEstado((atual) => (atual === 'interior' ? 'saindo' : atual))
+    if (cruzandoAgora.current || encerrando.current) return
+    encerrando.current = true
+    void encerrarSessaoAoSair().then((falha) => {
+      encerrando.current = false
+      if (!falha && !cruzandoAgora.current) setEstado((atual) => (atual === 'interior' ? 'saindo' : atual))
+    })
   }, [])
   const chegarAoInterior = useCallback(() => setEstado('interior'), [])
   const chegarAoExterior = useCallback(() => setEstado('exterior'), [])

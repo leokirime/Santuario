@@ -6,6 +6,8 @@ Revisão de 26/12/2026 · [README técnico](../README.md) · [Issues](https://gi
 
 **Decisões desta revisão.** Fundação de projetos de desenvolvimento, foco em missões sem etapas, estudos, relógio de chamas, saída, backlog e recuperação após falha. Estas regras substituem orientações anteriores conflitantes. Os critérios de teste estão nos [Blocos B](bloco-b.md) e [C](bloco-c.md).
 
+**Implementação em revisão.** A [consolidação de 25/12](consolidacao-2026-12-25.md) cobre a primeira missão no cadastro, a proteção da última missão, a validação dos prazos, a contagem igual em Sessões e Histórico, o desconto da suspensão e da hibernação, o encerramento pelo portal e a Agenda sem a meta de estudos. Fundação, estudos, foco em missão sem etapas, relógio de chamas, botão de saída e o backlog de um dia não estão implementados. As tabelas abaixo não foram atualizadas por essa rodada; o confronto item a item está em [divergências de 26/12](divergencias-2026-12-26.md).
+
 ## Como retomar o trabalho
 
 1. Leia a seção do módulo e as regras dos módulos dos quais ele depende. Confira as pendências antes de propor o próximo ponto.
