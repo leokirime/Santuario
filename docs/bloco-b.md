@@ -46,12 +46,12 @@ A [Documentação Mestre](DOCUMENTACAO-MESTRE.md) distingue as regras aprovadas 
 ## Regras confirmadas após a integração
 
 - A distribuição personalizada dos pesos das etapas foi aprovada. A soma deve ser 100% por missão, como no PR #43.
-- Excluir uma missão exige justificativa. A condição de exclusão da última missão continua em aberto.
+- Excluir uma missão exige justificativa. A última missão de um projeto não pode ser excluída individualmente, mesmo com justificativa. A exclusão do projeto continua abrangendo suas missões.
+- O prazo da missão deve ser anterior ou igual ao do projeto. Se o projeto vence no dia 22, o dia 22 é válido e o dia 23 é inválido.
 
 ## Pendências após a integração
 
-- **Projeto que fica sem missões depois de exclusões.** Hoje ele permanece como está, sem concluir nem sumir; se o prazo passar, ainda gera bloqueio. Qual deve ser o comportamento?
-- **Relação entre o prazo da missão e o do projeto.** Nenhuma foi imposta.
+- **Validações.** Bloquear a exclusão individual da última missão e validar os prazos no cadastro e na edição de missões e projetos, inclusive no cadastro rápido.
 - **Cadastro de projeto.** Implementar a primeira missão obrigatória no cadastro. Preservar os registros antigos e os estados “Sem missões” e “Sem etapas”.
 
 ## Fora deste bloco
