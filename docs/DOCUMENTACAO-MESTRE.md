@@ -20,7 +20,7 @@ Revisão de 25/12/2026 · [README técnico](../README.md) · [Issues](https://gi
 | Base e testes | Integrados | [#39](https://github.com/leokirime/Santuario/pull/39) incorporou [#40](https://github.com/leokirime/Santuario/pull/40) |
 | Bloco A | Integrado | [#41](https://github.com/leokirime/Santuario/pull/41) · `688f22e` · estrutura visual, navegação e perfil único |
 | Escopo das telas | Documentado | [#42](https://github.com/leokirime/Santuario/pull/42) · `b0e5678` · sete telas |
-| [Bloco B](bloco-b.md) | Integrado no #43 | Projetos, missões, etapas, prioridades e backlog. Divergências de cadastro e pesos abaixo |
+| [Bloco B](bloco-b.md) | Integrado no #43 | Projetos, missões, etapas, prioridades e backlog. Cadastro inicial pendente. Pesos personalizados confirmados |
 | [Bloco C](bloco-c.md) | Integrado no #43 | Sessões, trechos, recuperação e calendário do Histórico. Conferir os critérios de contagem |
 | [Tela Infinita](TELA-INFINITA.md) | Integrada no #43 | [Testes de janela](tela-infinita-implementacao.md). Aprovação visual parcial |
 | Agenda, Configurações e isolamento | Parciais | Agenda já mostra prazos. Configurações ainda é estrutura visual. Silenciamento externo pendente |
@@ -58,7 +58,7 @@ A câmera em primeira pessoa deixa a Casa de origem, sobe a escadaria, atravessa
 - Selecionar a tela já ativa, mover o foco do teclado ou abrir um diálogo na mesma Casa não constitui troca de ambiente. Evitar travessias simultâneas ou encadeadas por cliques repetidos.
 - Durante a travessia interna, manter a sessão, o relógio e a atividade em curso. A navegação por si só não muda a missão. Não encurtar ou suprimir a animação por conveniência.
 - Preservar movimento reduzido e recuperação em caso de falha do WebGL. Ocultar os controles da [Tela Infinita](TELA-INFINITA.md) durante o percurso, mantendo o fechamento seguro.
-- Fechar a janela e voltar pelo portal são ações distintas. A aprovação da animação não decide se o retorno ao exterior encerra a sessão. A posição aprovada do controle de saída é a lateral. A arte e a adaptação ao trilho da Visão Geral dependem do concept de Kirime.
+- Fechar a janela e voltar pelo portal são ações distintas. Ambas salvam e encerram a sessão ativa. Voltar pelo portal mantém o aplicativo aberto. A posição aprovada do controle de saída é a lateral. A arte e a adaptação ao trilho da Visão Geral dependem do concept de Kirime.
 
 Validar os 42 pares direcionais entre Casas, a entrada, a saída de cada Casa e a reentrada. Conferir continuidade visual, foco, ausência de telas vazias e limpeza de canvas e recursos. A aprovação de produto antecede os testes da implementação. Consultar o [motor do portal](../src/travessia/LEIAME.md).
 
@@ -66,11 +66,11 @@ Validar os 42 pares direcionais entre Casas, a entrada, a saída de cada Casa e 
 
 ### Vínculos e progresso aprovados
 
-- Toda missão pertence a um projeto existente. Cada etapa pertence à sua missão. O cadastro rápido respeita o mesmo vínculo. **Decisão do questionário** — exigir a primeira missão no cadastro de um projeto. O código integrado ainda permite projeto vazio. Para conjuntos vazios, mostrar “Sem missões” ou “Sem etapas”, sem conclusão automática. A exclusão da última missão é uma decisão distinta.
+- Toda missão pertence a um projeto existente. Cada etapa pertence à sua missão. O cadastro rápido respeita o mesmo vínculo. **Decisão do questionário** — exigir a primeira missão no cadastro de um projeto. O código integrado ainda permite projeto vazio. Para conjuntos vazios, mostrar “Sem missões” ou “Sem etapas”, sem conclusão automática. Excluir uma missão exige justificativa. A condição para excluir a última missão ainda precisa ser confirmada.
 - O usuário atualiza o estado das etapas. A sequência é **Não iniciada → Em planejamento → Em desenvolvimento → Review → Implementação → Concluída**. Review concentra a revisão e os ajustes de QA.
 - A passagem para planejamento marca o início. Pular estados exige justificativa. Uma regressão motivada por Review recalcula o progresso e gera uma observação automática. O comentário adicional é opcional.
 - A prioridade vai de **0** (mais alta) a **5** (mais baixa) e ordena o trabalho. Documentação tem prioridade 0. Em empate, Kirime ajusta a ordem manualmente.
-- A regra registrada para as etapas é divisão igual dos 100% da missão. Com duas etapas, cada uma contribui com até 50 pontos. **Divergência** — o #43 usa pesos personalizados somando 100%. Conciliar antes de migrar dados. A progressão por estado segue 0%, 20%, 40%, 60%, 80% e 100%, na ordem acima.
+- Cada etapa recebe um peso personalizado. Os pesos de uma missão somam 100%, como no código do PR #43. A contribuição de cada etapa é seu peso multiplicado pela fração de progresso do estado. A progressão por estado segue 0%, 20%, 40%, 60%, 80% e 100%, na ordem acima.
 - No projeto, calcular a média dos progressos das missões com peso igual a 6 menos a prioridade. As prioridades de 0 a 5 valem, respectivamente, 6, 5, 4, 3, 2 e 1. Exemplo com 80% em P0 e 20% em P5 resulta em 71,43% antes do arredondamento de exibição. Tempo de foco não altera o progresso.
 
 ### Conclusão, reabertura e exclusão
@@ -93,9 +93,9 @@ Validar os 42 pares direcionais entre Casas, a entrada, a saída de cada Casa e 
 ### Foco contínuo
 
 1. Kirime escolhe a missão, a etapa e a duração a cada sessão. O foco começa por ação manual. Toda sessão tem vínculo com uma missão.
-2. O relógio central continua contando após atingir a meta. Navegar, estudar, planejar na Agenda, minimizar ou deixar a janela em segundo plano mantém a contagem. Não há pausa manual durante o foco.
+2. O relógio central continua contando após atingir a meta. Navegar, estudar, planejar na Agenda, minimizar ou deixar a janela em segundo plano mantém a contagem. Não há pausa manual durante o foco. Descontar o intervalo de suspensão ou hibernação do computador e retomar automaticamente a mesma sessão ao voltar.
 3. Para mudar de atividade, escolher a nova missão ou etapa e confirmar. Até a confirmação, o tempo pertence à atividade anterior. Na troca, encerrar o trecho anterior e iniciar o seguinte sem zerar o relógio. O cadastro rápido durante o foco também preserva a contagem.
-4. Fechar o ambiente encerra a contagem e salva o tempo realizado, mesmo abaixo da meta. Ao retomar o mesmo registro depois de um fechamento normal, iniciar o relógio do zero e preservar os trechos anteriores.
+4. Sair pelo portal ou fechar a janela encerra a contagem e salva o tempo realizado, mesmo abaixo da meta. Ao retomar o mesmo registro depois de um fechamento normal, iniciar o relógio do zero e preservar os trechos anteriores.
 5. Após queda de energia ou falha inesperada, oferecer “Restaurar” com os dados salvos automaticamente. Não contabilizar o intervalo em que o aplicativo ficou desligado nem marcar conclusão indevida.
 
 ### Leitura dos resultados
@@ -146,9 +146,9 @@ As metas semanais ajudam o usuário a decidir por onde começar e a reduzir a pr
 
 | Categoria | O que falta |
 | --- | --- |
-| Agenda | Implementar semana de domingo a sábado, CLT, exceções, compromissos, revisão e metas. Feriados nacionais, estaduais e municipais em localidade fixa. Definir município/UF e fonte. Confirmar planejamento fora do domingo e dia livre |
-| Histórico e Sessões | Corrigir data local. Sessões inclui a ativa e Histórico conta as não ativas, inclusive interrompidas. Definir indicador comum, suspensão, hibernação, saída pelo portal, bloqueio durante o foco e preservação dos tempos após exclusão |
-| Progresso | Conciliar pesos de etapas e preservar registros existentes. Rever nomes dos painéis e filtros ainda provisórios |
+| Agenda | Implementar semana de domingo a sábado, CLT, exceções, compromissos, revisão e metas. Feriados nacionais, estaduais e municipais em localidade fixa. Definir município e fonte. Manter a localidade pessoal na configuração local. Confirmar planejamento fora do domingo e dia livre |
+| Histórico e Sessões | Corrigir data local. Sessões inclui a ativa e Histórico conta as não ativas, inclusive interrompidas. Implementar o desconto da suspensão e da hibernação e o encerramento pelo portal. Definir indicador comum, bloqueio durante o foco e preservação dos tempos após exclusão |
+| Progresso | Rever nomes dos painéis e filtros ainda provisórios |
 | Projetos | Integrar primeira missão ao cadastro. Decidir exclusão da última missão, início de foco em missão sem etapas, relação de prazos, reabertura do projeto e classificação após o limite |
 | Foco | Meta discreta junto ao relógio central, sem interrupção. Validar silêncio no Windows e navegador. Se o silêncio externo falhar, o foco continua. Confirmar tolerância de recuperação e remoção de Tipo de Foco |
 | Interface | Aguardar arte do controle lateral. Rever tipografia, base da sidebar, proporção do salão, contraste, sobreposição de controles e legibilidade nas telas menores. Manter a identidade dos concepts |
