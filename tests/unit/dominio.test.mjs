@@ -1,3 +1,4 @@
+import { dataDe, semanaDe } from '../../src/dominio/datas.ts'
 // Regras de negócio do Bloco B, direto na camada de domínio (sem Electron nem interface).
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -14,7 +15,7 @@ import {
 } from '../../src/dominio/calculos.ts'
 import * as c from '../../src/dominio/comandos.ts'
 import { missoesPendentes, prazosEmDestaque, resumoInicial } from '../../src/dominio/consultas.ts'
-import { interpretarDados } from '../../src/dominio/persistencia.ts'
+import { carregarDados, interpretarDados } from '../../src/dominio/persistencia.ts'
 import { dadosIniciais } from '../../src/dominio/tipos.ts'
 
 const dia = (data) => new Date(`${data}T12:00:00`)
@@ -318,4 +319,34 @@ test('persistência: ida e volta preserva tudo; conteúdo desconhecido é recusa
   assert.deepEqual(interpretarDados(null), dadosIniciais())
   assert.throws(() => interpretarDados('{'))
   assert.throws(() => interpretarDados('{"versao":2}'), /não reconhecido/)
+})
+
+test('uma reserva válida não substitui JSON de versão ou estrutura desconhecida', () => {
+  const reserva = JSON.stringify(dadosIniciais())
+  for (const texto of ['{"versao":2}', '{"versao":1}', 'null', '[]']) {
+    assert.throws(() => carregarDados(texto, reserva))
+  }
+})
+
+test('reserva só recupera principal ausente ou JSON quebrado e precisa ser válida', () => {
+  const dados = dadosIniciais()
+  const reserva = JSON.stringify(dados)
+  for (const principal of [null, '{']) {
+    assert.deepEqual(carregarDados(principal, reserva), dados)
+    assert.throws(() => carregarDados(principal, '{"versao":2}'))
+  }
+  assert.throws(() => carregarDados('{', null))
+  assert.deepEqual(carregarDados(reserva, '{'), dados)
+  assert.deepEqual(carregarDados(null, null), dados)
+})
+
+test('a semana local inclui domingo e sábado e pode atravessar o ano', () => {
+  const semana = ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']
+  for (const dia of semana) assert.deepEqual(semanaDe(new Date(dia + 'T23:59:00')), semana)
+  assert.equal(semanaDe(new Date(2027, 0, 3))[0], '2027-01-03')
+})
+
+test('o instante da conclusão é exibido na data local mesmo na virada do ano', () => {
+  const iso = new Date(2026, 11, 31, 23, 59).toISOString()
+  assert.equal(dataDe(new Date(iso)), '2026-12-31')
 })
