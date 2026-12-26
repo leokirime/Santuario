@@ -43,12 +43,16 @@ A [Documentação Mestre](DOCUMENTACAO-MESTRE.md) distingue as regras aprovadas 
 11. A Agenda mostra os prazos dos próximos sete dias e os prazos em destaque.
 12. O resumo inicial aparece na primeira chegada ao ambiente interno em cada sessão do Windows, e só se houver algo a informar.
 
+## Regras confirmadas após a integração
+
+- A distribuição personalizada dos pesos das etapas foi aprovada. A soma deve ser 100% por missão, como no PR #43.
+- Excluir uma missão exige justificativa. A condição de exclusão da última missão continua em aberto.
+
 ## Pendências após a integração
 
 - **Projeto que fica sem missões depois de exclusões.** Hoje ele permanece como está, sem concluir nem sumir; se o prazo passar, ainda gera bloqueio. Qual deve ser o comportamento?
 - **Relação entre o prazo da missão e o do projeto.** Nenhuma foi imposta.
 - **Cadastro de projeto.** Implementar a primeira missão obrigatória no cadastro. Preservar os registros antigos e os estados “Sem missões” e “Sem etapas”.
-- **Progresso.** Conciliar a divisão igual entre etapas da Documentação Mestre com os pesos personalizados do código antes de alterar registros.
 
 ## Fora deste bloco
 
