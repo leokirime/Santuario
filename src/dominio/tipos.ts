@@ -152,12 +152,34 @@ export interface Exclusao {
   situacaoDoPrazo: string
 }
 
+/** Metas de uma semana (domingo a sábado). Os nomes ficam como eram na confirmação. */
+export interface SemanaPlanejada {
+  inicio: Data
+  metas: { projetoId: string; projeto: string; minutos: number }[]
+  confirmadaEm: Instante | null
+  livre: boolean
+}
+
+export interface Compromisso {
+  id: string
+  nome: string
+  data: Data
+}
+
+export interface Agenda {
+  semanas: SemanaPlanejada[]
+  compromissos: Compromisso[]
+  /** Dias úteis marcados como folga. */
+  folgas: Data[]
+}
+
 export interface Dados {
   versao: 1
   projetos: Projeto[]
   historico: Evento[]
   exclusoes: Exclusao[]
   sessoes: Sessao[]
+  agenda: Agenda
   /** Projeto escolhido manualmente quando há empate entre atrasados. */
   escolhaDeBloqueio: string | null
   /** Sessão do Windows em que o resumo inicial já foi apresentado. */
@@ -170,6 +192,7 @@ export const dadosIniciais = (): Dados => ({
   historico: [],
   exclusoes: [],
   sessoes: [],
+  agenda: { semanas: [], compromissos: [], folgas: [] },
   escolhaDeBloqueio: null,
   resumoNaSessao: null,
 })

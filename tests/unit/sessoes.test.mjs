@@ -181,8 +181,9 @@ test('dados do Bloco B (sem sessões) são carregados sem perda', () => {
   const { d } = cenario()
   const antigo = JSON.parse(JSON.stringify(d))
   delete antigo.sessoes
+  delete antigo.agenda
   const lido = interpretarDados(JSON.stringify(antigo))
-  assert.deepEqual(lido, { ...antigo, sessoes: [] })
+  assert.deepEqual(lido, { ...antigo, sessoes: [], agenda: { semanas: [], compromissos: [], folgas: [] } })
   assert.throws(() => interpretarDados(JSON.stringify({ ...antigo, sessoes: [{}] })), /não reconhecido/)
 })
 
