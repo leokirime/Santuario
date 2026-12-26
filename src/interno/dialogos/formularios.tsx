@@ -19,13 +19,27 @@ export function DialogoNovoProjeto({ aoFechar }: { aoFechar: () => void }) {
   const { executar } = useDados()
   const [nome, setNome] = useState('')
   const [prazo, setPrazo] = useState('')
+  const [missao, setMissao] = useState('')
+  const [prioridade, setPrioridade] = useState(0)
+  const [prazoDaMissao, setPrazoDaMissao] = useState('')
+  const novo = { nome, prazo, missao: { nome: missao, prioridade, prazo: prazoDaMissao } }
   return (
-    <Dialogo titulo="Novo Projeto" aoFechar={aoFechar} aoConfirmar={() => executar((d, agora) => comandos.criarProjeto(d, { nome, prazo }, agora))}>
+    <Dialogo titulo="Novo Projeto" aoFechar={aoFechar} aoConfirmar={() => executar((d, agora) => comandos.criarProjeto(d, novo, agora))}>
       <Campo rotulo="Nome do projeto">
         <input className="formulario__entrada" name="nome" value={nome} onChange={(e) => setNome(e.target.value)} />
       </Campo>
       <Campo rotulo="Prazo de entrega">
         <input className="formulario__entrada" name="prazo" type="date" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
+      </Campo>
+      <p className="dialogo__nota">Todo projeto começa com uma missão.</p>
+      <Campo rotulo="Primeira missão">
+        <input className="formulario__entrada" name="missao-nome" value={missao} onChange={(e) => setMissao(e.target.value)} />
+      </Campo>
+      <Campo rotulo="Prioridade da missão">
+        <Prioridade valor={prioridade} aoMudar={setPrioridade} />
+      </Campo>
+      <Campo rotulo="Prazo da missão (até a entrega do projeto)">
+        <input className="formulario__entrada" name="missao-prazo" type="date" max={prazo || undefined} value={prazoDaMissao} onChange={(e) => setPrazoDaMissao(e.target.value)} />
       </Campo>
     </Dialogo>
   )

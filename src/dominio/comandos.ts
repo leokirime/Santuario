@@ -102,10 +102,15 @@ export interface NovaMissao {
   prazo: Data
 }
 
+/** A missão vence até a entrega do projeto, inclusive. */
+const validarPrazoNoProjeto = (projeto: Projeto, prazo: Data) =>
+  exigir(prazo <= projeto.prazo, `A missão não pode vencer depois do projeto "${projeto.nome}" (entrega em ${formatarData(projeto.prazo)}).`)
+
 function montarMissao(projeto: Projeto, nova: NovaMissao, agora: Date): Missao {
   const nome = texto(nova.nome, 'Informe o nome da missão.')
   validarPrioridade(nova.prioridade)
   validarPrazo(nova.prazo)
+  validarPrazoNoProjeto(projeto, nova.prazo)
   return {
     id: novoId(),
     nome,
@@ -123,7 +128,8 @@ function montarMissao(projeto: Projeto, nova: NovaMissao, agora: Date): Missao {
   }
 }
 
-export function criarProjeto(dados: Dados, novo: { nome: string; prazo: Data }, agora: Date): Dados {
+/** Projeto e primeira missão são gravados juntos: se a missão for recusada, nada é criado. */
+export function criarProjeto(dados: Dados, novo: { nome: string; prazo: Data; missao: NovaMissao }, agora: Date): Dados {
   return executar(dados, agora, (d) => {
     const nome = texto(novo.nome, 'Informe o nome do projeto.')
     validarPrazo(novo.prazo)
@@ -138,7 +144,7 @@ export function criarProjeto(dados: Dados, novo: { nome: string; prazo: Data }, 
       bloqueio: null,
       missoes: [],
     }
-    return { ...d, projetos: [...d.projetos, projeto] }
+    return { ...d, projetos: [...d.projetos, { ...projeto, missoes: [montarMissao(projeto, novo.missao, agora)] }] }
   })
 }
 
@@ -301,6 +307,14 @@ export function reagendarProjeto(dados: Dados, projetoId: string, novo: Data, ju
     const p = achar(d, projetoId)
     exigir(!p.concluidoEm, 'Projeto concluído não pode ser reagendado.')
     const atualizado = reagendado(p, novo, justificativa, agora)
+    // Antecipar não pode deixar missões depois da entrega. Prorrogar nunca cria essa situação.
+    const depois = novo < p.prazo ? p.missoes.filter((m) => m.prazo > novo) : []
+    exigir(
+      depois.length === 0,
+      `Não é possível antecipar o prazo para ${formatarData(novo)}. Vencem depois dessa data: ${depois
+        .map((m) => `"${m.nome}" (${formatarData(m.prazo)}${m.concluidaEm ? ', concluída' : ''})`)
+        .join(', ')}.`,
+    )
     const evento = eventoDePrazo(agora, { projetoId: p.id }, { ...p, nome: `projeto "${p.nome}"` }, novo, justificativa)
     return registrar(trocarProjeto(d, atualizado), evento)
   })
@@ -311,6 +325,7 @@ export function reagendarMissao(dados: Dados, missaoId: string, novo: Data, just
     const { projeto, missao } = acharMissao(d, missaoId)
     exigir(!missao.concluidaEm, 'Missão concluída não pode ser reagendada.')
     const atualizada = reagendado(missao, novo, justificativa, agora)
+    validarPrazoNoProjeto(projeto, novo)
     const evento = eventoDePrazo(agora, { projetoId: projeto.id, missaoId }, { ...missao, nome: `missão "${missao.nome}"` }, novo, justificativa)
     return registrar(trocarMissao(d, projeto, atualizada), evento)
   })
@@ -326,6 +341,10 @@ export function excluirMissao(dados: Dados, missaoId: string, justificativa: str
   return executar(dados, agora, (d) => {
     const motivo = exigirExclusao(justificativa, confirmado)
     const { projeto, missao } = acharMissao(d, missaoId)
+    exigir(
+      projeto.missoes.length > 1,
+      `"${missao.nome}" é a única missão do projeto "${projeto.nome}". Cadastre outra antes, ou exclua o projeto inteiro.`,
+    )
     const semMissao = trocarProjeto(d, { ...projeto, missoes: projeto.missoes.filter((m) => m.id !== missaoId) })
     return {
       ...semMissao,

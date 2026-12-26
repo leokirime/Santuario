@@ -15,10 +15,10 @@ const ref = (agora, execucao = 'a', batimento = null) => ({ agora, execucao, bat
 
 /** Um projeto com duas missões (Contrato e Concept), cada uma com uma etapa. */
 function cenario(prazo = '2026-12-31') {
-  let d = c.criarProjeto(dadosIniciais(), { nome: 'P', prazo }, T0)
+  let d = c.criarProjeto(dadosIniciais(), { nome: 'P', prazo, missao: { nome: 'Contrato', prioridade: 0, prazo } }, T0)
   const projetoId = d.projetos[0].id
   for (const nome of ['Contrato', 'Concept']) {
-    d = c.criarMissao(d, projetoId, { nome, prioridade: 0, prazo }, T0)
+    if (nome !== 'Contrato') d = c.criarMissao(d, projetoId, { nome, prioridade: 0, prazo }, T0)
     d = c.definirEtapas(d, d.projetos[0].missoes.at(-1).id, [{ nome: `Etapa de ${nome}`, peso: 100, prioridade: 0 }], T0)
   }
   const [contrato, concept] = d.projetos[0].missoes.map((m) => ({ projetoId, missaoId: m.id, etapaId: m.etapas[0].id }))
@@ -143,16 +143,16 @@ test('as somas fecham exatamente, mesmo com instantes quebrados', () => {
 
 test('bloqueio do Bloco B: sessão e troca só no projeto autorizado; cadastro rápido não contorna', () => {
   const { d, contrato } = cenario('2026-12-05')
-  let x = c.criarProjeto(d, { nome: 'Outro', prazo: '2026-12-31' }, T0)
+  let x = c.criarProjeto(d, { nome: 'Outro', prazo: '2026-12-31', missao: { nome: 'x', prioridade: 0, prazo: '2026-12-31' } }, T0)
   const outro = x.projetos[1].id
   const agora = new Date('2026-12-07T09:00:00')
   x = s.cadastrarMissaoRapida(x, outro, { nome: 'Nova', prioridade: 1, prazo: '2026-12-31' }, [{ nome: 'u', peso: 100, prioridade: 0 }], agora)
-  const nova = x.projetos[1].missoes[0]
+  const nova = x.projetos[1].missoes.at(-1)
   const destino = { projetoId: outro, missaoId: nova.id, etapaId: nova.etapas[0].id }
   assert.throws(() => iniciar(x, destino, 30, agora), regra('bloqueada'))
   x = iniciar(x, contrato, 30, agora)
   assert.throws(() => s.trocarAtividade(x, destino, 'a', min(1, agora)), regra('bloqueada'))
-  assert.equal(x.projetos[1].missoes[0].etapas[0].status, 'nao-iniciada')
+  assert.equal(x.projetos[1].missoes.at(-1).etapas[0].status, 'nao-iniciada')
 })
 
 test('cadastro rápido: só em projeto existente, com as regras do Bloco B, tudo ou nada', () => {

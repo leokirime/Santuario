@@ -23,9 +23,8 @@ const HOJE = dia('2026-12-01')
 
 /** Cria um projeto com uma missão e etapas; devolve os dados e os ids. */
 function cenario({ dados = dadosIniciais(), projeto = 'P', prazo = '2026-12-22', missao = 'M', prioridade = 0, pesos = [100], agora = HOJE, prazoDaMissao = prazo } = {}) {
-  let d = c.criarProjeto(dados, { nome: projeto, prazo }, agora)
+  let d = c.criarProjeto(dados, { nome: projeto, prazo, missao: { nome: missao, prioridade, prazo: prazoDaMissao } }, agora)
   const p = d.projetos.at(-1)
-  d = c.criarMissao(d, p.id, { nome: missao, prioridade, prazo: prazoDaMissao }, agora)
   const m = d.projetos.at(-1).missoes.at(-1)
   d = c.definirEtapas(d, m.id, pesos.map((peso, i) => ({ nome: `E${i + 1}`, peso, prioridade: 0 })), agora)
   return { d, p: p.id, m: m.id, e: d.projetos.at(-1).missoes.at(-1).etapas.map((x) => x.id) }
@@ -145,7 +144,8 @@ test('regressão recalcula e gera observação automática; a manual é opcional
 
 test('projeto não vazio conclui sozinho; projeto vazio não', () => {
   const x = cenario()
-  let d = c.criarProjeto(x.d, { nome: 'Vazio', prazo: '2026-12-30' }, HOJE)
+  let d = c.criarProjeto(x.d, { nome: 'Vazio', prazo: '2026-12-30', missao: { nome: 'x', prioridade: 0, prazo: '2026-12-30' } }, HOJE)
+  d.projetos[1].missoes = [] // registro antigo, anterior à primeira missão obrigatória
   d = concluirTudo(d, x.m, x.e)
   assert.ok(projeto(d, x.p).concluidoEm)
   assert.equal(exibirProjeto(projeto(d, x.p)), 'Concluído')
@@ -172,7 +172,8 @@ test('reabertura de projeto com nova missão é uma única operação', () => {
   assert.throws(() => c.reabrirProjetoComMissao(d, x.p, '', { nome: 'N', prioridade: 1, prazo: '2026-12-30' }, HOJE), regra('justificativa'))
   assert.throws(() => c.reabrirProjetoComMissao(d, x.p, 'j', { nome: '', prioridade: 1, prazo: '2026-12-30' }, HOJE), regra('nome'))
   assert.ok(projeto(d, x.p).concluidoEm, 'falha não reabre nada')
-  d = c.reabrirProjetoComMissao(d, x.p, 'nova entrega', { nome: 'N', prioridade: 1, prazo: '2026-12-30' }, HOJE)
+  assert.throws(() => c.reabrirProjetoComMissao(d, x.p, 'j', { nome: 'N', prioridade: 1, prazo: '2026-12-30' }, HOJE), regra('depois do projeto'))
+  d = c.reabrirProjetoComMissao(d, x.p, 'nova entrega', { nome: 'N', prioridade: 1, prazo: '2026-12-22' }, HOJE)
   assert.equal(projeto(d, x.p).concluidoEm, null)
   assert.equal(projeto(d, x.p).missoes.length, 2)
 })
@@ -214,7 +215,7 @@ test('bloqueio impede execução alheia, mas permite preparar trabalho novo', ()
   let d = avaliar(outro.d, agora)
   assert.equal(podeExecutar(d, outro.p), false)
   assert.throws(() => c.alterarStatus(d, outro.m, outro.e[0], 'planejamento', {}, agora), regra('bloqueada'))
-  d = c.criarProjeto(d, { nome: 'Novo', prazo: '2027-01-10' }, agora)
+  d = c.criarProjeto(d, { nome: 'Novo', prazo: '2027-01-10', missao: { nome: 'n', prioridade: 0, prazo: '2027-01-10' } }, agora)
   d = c.criarMissao(d, outro.p, { nome: 'Preparada', prioridade: 2, prazo: '2026-12-31' }, agora)
   const nova = projeto(d, outro.p).missoes[1].id
   d = c.definirEtapas(d, nova, [{ nome: 'a', peso: 100, prioridade: 0 }], agora)
@@ -292,16 +293,15 @@ test('exclusões: justificativa, confirmação, recálculo e apenas o registro a
   )
 })
 
-test('excluir a última missão pendente conclui o projeto; excluir todas não decide nada', () => {
+test('excluir a última missão pendente conclui o projeto; a única missão não pode ser excluída', () => {
   const a = cenario()
   let d = c.criarMissao(a.d, a.p, { nome: 'B', prioridade: 0, prazo: '2026-12-22' }, HOJE)
   d = concluirTudo(d, a.m, a.e)
   d = c.excluirMissao(d, projeto(d, a.p).missoes[1].id, 'j', true, HOJE)
   assert.ok(projeto(d, a.p).concluidoEm)
+  assert.equal(d.exclusoes[0].projetoVinculado, 'P')
   const s = cenario()
-  const vazio = c.excluirMissao(s.d, s.m, 'j', true, HOJE)
-  assert.equal(projeto(vazio, s.p).concluidoEm, null)
-  assert.equal(vazio.exclusoes[0].projetoVinculado, 'P')
+  assert.throws(() => c.excluirMissao(s.d, s.m, 'j', true, HOJE), regra('única missão'))
 })
 
 test('prazos em destaque e resumo inicial', () => {
