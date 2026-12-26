@@ -128,6 +128,48 @@ test('sessão que atravessa a meia-noite é repartida entre as datas sem ser enc
   assert.equal(s.tempoTotal(x, agora), 75 * MIN)
 })
 
+const porData = (dados, agora) => [...s.totaisPorDia(dados, ref(agora))]
+const dia = (texto) => new Date(texto)
+
+test('iniciada antes da meia-noite e encerrada depois: uma sessão, repartida entre dois dias, meses e anos', () => {
+  const { d, contrato } = cenario('2027-01-31')
+  let x = iniciar(d, contrato, 25, dia('2026-12-31T23:50:00'))
+  x = s.encerrarAoFechar(x, 'a', dia('2027-01-01T00:20:00'))
+  assert.equal(x.sessoes.length, 1)
+  assert.equal(x.sessoes[0].realizadaMs, 30 * MIN)
+  assert.deepEqual(porData(x, dia('2027-01-02T12:00:00')), [['2026-12-31', 10 * MIN], ['2027-01-01', 20 * MIN]])
+})
+
+test('troca de missão dos dois lados da meia-noite: cada dia soma só o que aconteceu nele', () => {
+  const { d, contrato, concept } = cenario()
+  let x = iniciar(d, contrato, 60, dia('2026-12-01T23:40:00'))
+  x = s.trocarAtividade(x, concept, 'a', dia('2026-12-01T23:55:00'))
+  x = s.trocarAtividade(x, contrato, 'a', dia('2026-12-02T00:10:00'))
+  x = s.encerrarAoFechar(x, 'a', dia('2026-12-02T00:25:00'))
+  const fim = ref(dia('2026-12-02T12:00:00'))
+  const missoes = (data) => s.resumoDoDia(x, data, fim).missoes.map((m) => [m.missao, m.ms / MIN])
+  assert.deepEqual(missoes('2026-12-01'), [['Contrato', 15], ['Concept', 5]])
+  assert.deepEqual(missoes('2026-12-02'), [['Contrato', 15], ['Concept', 10]])
+})
+
+test('suspensão que atravessa a meia-noite não conta em nenhum dos dois dias', () => {
+  const { d, contrato } = cenario()
+  let x = iniciar(d, contrato, 60, dia('2026-12-01T23:30:00'))
+  x = s.descontarSuspensao(x, 'a', dia('2026-12-01T23:45:00').getTime(), dia('2026-12-02T00:30:00').getTime())
+  x = s.encerrarAoFechar(x, 'a', dia('2026-12-02T00:45:00'))
+  assert.deepEqual(porData(x, dia('2026-12-02T12:00:00')), [['2026-12-01', 15 * MIN], ['2026-12-02', 15 * MIN]])
+})
+
+test('queda antes da meia-noite e restauração no dia seguinte: o período desligado não entra', () => {
+  const { d, contrato } = cenario()
+  const x = iniciar(d, contrato, 60, dia('2026-12-01T23:40:00'))
+  const batimento = { sessaoId: x.sessoes[0].id, instante: dia('2026-12-01T23:50:00').toISOString() }
+  let y = s.restaurarSessao(x, ref(dia('2026-12-02T08:00:00'), 'b', batimento))
+  y = s.encerrarAoFechar(y, 'b', dia('2026-12-02T08:05:00'))
+  assert.equal(y.sessoes.length, 1)
+  assert.deepEqual(porData(y, dia('2026-12-02T12:00:00')), [['2026-12-01', 10 * MIN], ['2026-12-02', 5 * MIN]])
+})
+
 test('as somas fecham exatamente, mesmo com instantes quebrados', () => {
   const { d, contrato, concept } = cenario()
   const quebrado = (seg) => new Date(T0.getTime() + seg * 1000 + 999)

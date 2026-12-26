@@ -10,6 +10,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import electronPath from 'electron'
 
+import deslocarRelogio from './relogio.cjs'
+
 export const RAIZ = path.resolve(import.meta.dirname, '../..')
 export const RESULTADOS = path.join(RAIZ, '.test-results')
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -110,7 +112,8 @@ async function finalizar(ctx, { graciosa }) {
  * `marcas` registra os instantes (ms desde o início) de cada etapa.
  */
 /** `perfil` reutiliza uma pasta entre partidas (teste de persistência); quem a passou a remove. */
-export async function iniciar({ args = [], limiteDeInicio = 30000, injetarFalha, perfil: reutilizado } = {}) {
+/** `desvio` (ms) controla o relógio do aplicativo nesta partida: ver `relogio.cjs`. */
+export async function iniciar({ args = [], limiteDeInicio = 30000, injetarFalha, perfil: reutilizado, desvio } = {}) {
   for (const a of args) if (FLAGS_PROIBIDAS.includes(a)) throw new Error(`flag proibida nos testes: ${a}`)
   manterTelaAcesa()
   const perfil = reutilizado ?? mkdtempSync(path.join(tmpdir(), 'santuario-e2e-'))
@@ -118,7 +121,7 @@ export async function iniciar({ args = [], limiteDeInicio = 30000, injetarFalha,
   if (reutilizado) rmSync(path.join(perfil, 'DevToolsActivePort'), { force: true })
   const ctx = { manterPerfil: Boolean(reutilizado), perfil, child: undefined, ws: undefined, porta: undefined, saiuCodigo: undefined }
   try {
-    return await montar(ctx, { args, limiteDeInicio, injetarFalha })
+    return await montar(ctx, { args, limiteDeInicio, injetarFalha, desvio })
   } catch (e) {
     // Falhou antes de devolver o app: ninguém mais poderá chamar encerrar(), então limpamos aqui.
     const limpeza = await finalizar(ctx, { graciosa: false })
@@ -126,14 +129,16 @@ export async function iniciar({ args = [], limiteDeInicio = 30000, injetarFalha,
   }
 }
 
-async function montar(ctx, { args, limiteDeInicio, injetarFalha }) {
+async function montar(ctx, { args, limiteDeInicio, injetarFalha, desvio }) {
   const { perfil } = ctx
   const t0 = agora()
   const marcas = { inicio: 0 }
   const marcar = (nome) => (marcas[nome] ??= Math.round(agora() - t0))
   const env = { ...process.env }
   delete env.VITE_DEV_SERVER_URL // sempre o build real em app://santuario/
-  const child = ctx.child = spawn(electronPath, ['.', `--user-data-dir=${perfil}`, '--remote-debugging-port=0', ...(process.env.E2E_SEM_FLAGS_AMBIENTE ? [] : FLAGS_DE_AMBIENTE), ...args], {
+  const relogio = desvio === undefined ? [] : ['-r', path.join(import.meta.dirname, 'relogio.cjs')]
+  if (desvio !== undefined) env.SANTUARIO_E2E_DESVIO = String(desvio)
+  const child = ctx.child = spawn(electronPath, [...relogio, '.', `--user-data-dir=${perfil}`, '--remote-debugging-port=0', ...(process.env.E2E_SEM_FLAGS_AMBIENTE ? [] : FLAGS_DE_AMBIENTE), ...args], {
     cwd: RAIZ,
     env,
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -286,6 +291,13 @@ async function montar(ctx, { args, limiteDeInicio, injetarFalha }) {
 
     /** Encerra pelo DevTools (Browser.close) e confirma que nada ficou para trás. */
     encerrar: () => finalizar(ctx, { graciosa: true }),
+  }
+  if (desvio !== undefined) {
+    // Recarrega para a página nascer já com o relógio controlado.
+    await enviar('Page.addScriptToEvaluateOnNewDocument', { source: `(${deslocarRelogio})(${desvio})` })
+    await avaliar(`window.__antesDoRelogio = true`)
+    await enviar('Page.reload')
+    await app.esperar(`!window.__antesDoRelogio && document.readyState === 'complete'`, { motivo: 'recarga com o relógio controlado' })
   }
   return app
 }

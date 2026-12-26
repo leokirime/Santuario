@@ -1,16 +1,24 @@
 // Bloco C no aplicativo real: sessão obrigatoriamente vinculada, continuidade entre telas e
 // minimizado, troca confirmada, cadastro rápido, queda forçada e restauração, fechamento normal
-// pela janela, calendário e sessão que atravessa a meia-noite.
+// pela janela, calendário e sessões que atravessam a meia-noite. A suíte controla o relógio (ver
+// relogio.cjs): o que ela prepara e confere não depende da hora em que roda.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import * as c from '../../src/dominio/comandos.ts'
+import { dataDe, formatarDuracao } from '../../src/dominio/datas.ts'
 import { dadosIniciais } from '../../src/dominio/tipos.ts'
 import { compilar, gravarRelatorio, sleep } from './lib.mjs'
+import deslocarRelogio from './relogio.cjs'
 import { criarSuite, emDias, exigir } from './ui.mjs'
 
 compilar()
+// Daqui em diante, "agora" é o instante pedido, seja qual for a hora real.
+const acertarRelogio = (alvo) => deslocarRelogio(alvo.getTime() - (globalThis.DataReal ?? Date).now())
+const meioDia = new Date()
+meioDia.setHours(12, 0, 0, 0)
+const desvio = acertarRelogio(meioDia)
 const perfil = mkdtempSync(path.join(tmpdir(), 'santuario-e2e-sessoes-'))
 const { partida, resultados, disco, gravarDisco } = criarSuite('bloco-c', perfil)
 const arquivoDoSinal = path.join(perfil, 'sessao-batimento.json')
@@ -129,7 +137,7 @@ await partida('C1 início vinculado, continuidade, troca confirmada, cadastro r�
   exigir(existsSync(arquivoDoSinal), 'sem sinal de vida da sessão')
   await derrubar(u, { forcado: true })
   exigir(sessao().situacao === 'ativa', 'queda não deveria encerrar a sessão')
-})
+}, { desvio })
 
 // Como se a queda tivesse sido há 1 h e a sessão já somasse 30 min antes dela.
 const caida = disco()
@@ -166,7 +174,7 @@ await partida('C2 oferta de restauração, período fechado não contado, excede
   exigir(fim.situacao === 'encerrada', `fechar a janela não encerrou a sessão (${fim.situacao})`)
   exigir(fim.planejadaMs === 25 * 60_000 && fim.realizadaMs >= 30 * 60_000 && fim.realizadaMs < 32 * 60_000, `realizado fora do esperado: ${fim.realizadaMs}`)
   exigir(fim.excedenteMs === fim.realizadaMs - fim.planejadaMs, 'excedente incorreto')
-})
+}, { desvio })
 
 await partida('C3 nova sessão do zero, calendário, detalhamento e meia-noite', async (u) => {
   await sleep(500)
@@ -198,7 +206,7 @@ await partida('C3 nova sessão do zero, calendário, detalhamento e meia-noite',
   await u.esperarTexto('Planejado 25 min')
   await u.capturar('detalhe')
   await derrubar(u, { forcado: true })
-})
+}, { desvio })
 
 await partida('C4 recusar a restauração mantém o tempo como interrompido', async (u) => {
   await u.esperarTexto('encerrado inesperadamente')
@@ -207,8 +215,56 @@ await partida('C4 recusar a restauração mantém o tempo como interrompido', as
   exigir(sessao().situacao === 'interrompida' && disco().sessoes.length === 3, 'sessão não ficou como interrompida')
   await u.ir('sessoes')
   await u.esperarTexto('Nenhuma sessão em andamento')
-})
+}, { desvio })
 
-rmSync(perfil, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
-gravarRelatorio('bloco-c', resultados)
-process.exit(resultados.every((r) => r.ok) ? 0 : 1)
+// Sessão ao vivo atravessando a meia-noite, em perfil próprio: o relógio começa 30 s antes da virada.
+const proximaVirada = new Date()
+proximaVirada.setHours(24, 0, 0, 0)
+const perfilDaVirada = mkdtempSync(path.join(tmpdir(), 'santuario-e2e-virada-'))
+const noite = criarSuite('bloco-c', perfilDaVirada)
+noite.gravarDisco({ ...inicial, sessoes: [] })
+const desvioDaNoite = acertarRelogio(new Date(proximaVirada.getTime() - 30_000))
+const ontem = dataDe(new Date(proximaVirada.getTime() - 1))
+const hoje = dataDe(proximaVirada)
+
+await noite.partida('C5 sessão iniciada antes da meia-noite e encerrada depois', async (u) => {
+  await u.ir('sessoes')
+  await escolher(u, contrato)
+  await u.preencher('[name=minutos]', '25')
+  await u.botao('Iniciar Sessão')
+  await u.app.esperar(`document.querySelector('[data-relogio]')`, { motivo: 'relógio em andamento', limite: 8000 })
+  const [aberta] = noite.disco().sessoes
+  exigir(dataDe(new Date(aberta.inicio)) === ontem, `a sessão não começou antes da virada: ${aberta.inicio}`)
+  while (Date.now() < proximaVirada.getTime() + 4000) await sleep(200)
+  await derrubar(u, { forcado: false })
+  const { sessoes } = noite.disco()
+  exigir(sessoes.length === 1 && sessoes[0].situacao === 'encerrada' && sessoes[0].trechos.length === 1, 'a virada dividiu ou não encerrou a sessão')
+  exigir(dataDe(new Date(sessoes[0].fim)) === hoje, `a sessão não terminou depois da virada: ${sessoes[0].fim}`)
+}, { desvio: desvioDaNoite })
+
+await noite.partida('C6 o Histórico reparte as horas entre os dois dias', async (u) => {
+  const [sessaoDaNoite] = noite.disco().sessoes
+  const partes = [
+    [ontem, proximaVirada.getTime() - Date.parse(sessaoDaNoite.inicio)],
+    [hoje, Date.parse(sessaoDaNoite.fim) - proximaVirada.getTime()],
+  ]
+  exigir(partes[0][1] + partes[1][1] === sessaoDaNoite.realizadaMs && partes.every(([, ms]) => ms > 0), `partes: ${JSON.stringify(partes)}`)
+  await u.ir('historico')
+  await u.botao('Calendário de Foco')
+  for (const [data, ms] of partes) {
+    const total = formatarDuracao(ms)
+    if (data.slice(0, 7) !== hoje.slice(0, 7)) await u.botao('Mês anterior')
+    await u.app.clicarEm(`[data-dia="${data}"]`)
+    await u.esperarTexto(`tempo total de foco: ${total}`)
+    await u.esperarTexto('1 missão distinta')
+    const celula = await u.app.avaliar(`document.querySelector('[data-dia="${data}"]').innerText.replace(/\\s+/g, ' ')`)
+    exigir(celula === `${Number(data.slice(8))} ${total}`, `célula de ${data}: ${celula}`)
+    if (data.slice(0, 7) !== hoje.slice(0, 7)) await u.botao('Próximo mês')
+  }
+  await u.capturar('virada')
+}, { desvio: desvioDaNoite })
+
+const todos = [...resultados, ...noite.resultados]
+for (const pasta of [perfil, perfilDaVirada]) rmSync(pasta, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+gravarRelatorio('bloco-c', todos)
+process.exit(todos.every((r) => r.ok) ? 0 : 1)
