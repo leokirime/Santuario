@@ -40,16 +40,24 @@ Pesos personalizados com soma de 100%; percentuais por estado (0, 20, 40, 60, 80
 
 ## Testado
 
+Rodada completa em 26/12/2026, no commit `b564190` (o código não mudou depois):
+
 | Suíte | Resultado |
 | --- | --- |
 | `typecheck`, `build` | Passaram |
 | `test:logic` | 104 de 104 |
 | `test:bloco-b` | 4 de 4 |
+| `test:bloco-c` | 4 de 4, na terceira execução (ver abaixo) |
 | `test:agenda` | 4 de 4 |
 | `test:consolidacao` | 1 de 1 |
-| `test:bloco-c`, `test:regression`, `test:cold-start`, `test:cycles`, `test:cleanup`, `test:janela`, `test:travessias` | **Não executadas nesta rodada.** A sequência foi interrompida a pedido, porque as suítes abrem janelas e usam o mouse e o teclado do computador |
+| `test:regression` | 14 de 14 |
+| `test:cold-start` | 10 de 10 |
+| `test:cycles` | 20 de 20 |
+| `test:cleanup` | 3 de 3 |
+| `test:janela` | 26 de 26 |
+| `test:travessias` | 18 de 18 |
 
-Os dados de partida de `bloco-c`, `janela`, `travessias` e `evidencias-janela` foram ajustados à primeira missão obrigatória e ainda não rodaram.
+**`test:bloco-c` perto da meia-noite.** Às 00h40 e às 01h01, C3 e C4 falharam. O teste recua em até 90 minutos a sessão da primeira partida para simular uma queda; logo depois da meia-noite esses trechos caem no dia anterior, e C3 espera vê-los no dia atual. C4 falha em cadeia, porque depende do fim de C3. A terceira execução, com `TZ=Asia/Tokyo` (13h no teste), passou sem mudar o teste nem o aplicativo. A limitação do teste continua.
 
 Suítes novas: `npm run test:agenda` e `npm run test:consolidacao`; regras em `tests/unit/decisoes.test.mjs` e `tests/unit/agenda.test.mjs`.
 
