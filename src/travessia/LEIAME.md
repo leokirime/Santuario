@@ -25,7 +25,7 @@ do WebGL (esmaecimento de 400 ms) e limpeza de RAF e contexto. Kirime aprovou a 
 
 ## Como acionar a saída (somente teste)
 
-O controle lateral aprovado aguarda o concept e a implementação. Na base atual não há botão de saída em produção. A saída só é pedida pelo evento `santuario:solicitar-saida` na
+A arte de saída foi aprovada em 26/12/2026. Integrar o botão na parte inferior da lateral somente na Visão Geral e em Configurações. Salvar e encerrar a sessão ativa uma única vez antes de voltar ao exterior com o aplicativo aberto. Na base atual não há botão de saída em produção. A saída só é pedida pelo evento `santuario:solicitar-saida` na
 janela, e apenas quando o gatilho de teste está habilitado:
 
 * `npm run dev`: sempre habilitado.
