@@ -84,6 +84,7 @@ Validar os 42 pares direcionais entre Casas, a entrada, a saída de cada Casa e 
 
 - Projetos e missões têm prazos obrigatórios. No cadastro e nas alterações de prazo, a missão deve vencer até a data de entrega do projeto, inclusive. Alterar a data exige justificativa. A prorrogação por si só não libera um bloqueio ativo.
 - O bloqueio por atraso se aplica a projetos. Há um dia de tolerância de backlog. Durante o bloqueio, novos projetos podem ser cadastrados e planejados. O desenvolvimento deles aguarda a resolução da pendência. As demais áreas seguem disponíveis.
+- **Atraso durante o foco (25/12/2026).** Se o bloqueio começar durante uma sessão, manter a atividade e o cronômetro até o encerramento normal, sem interrupção ou troca automática. Se o atraso persistir, o projeto em atraso passa obrigatoriamente à frente das atividades sem atraso na próxima sessão. Kirime continua escolhendo a missão dentro do projeto prioritário e iniciando o foco manualmente.
 - Resolver primeiro o projeto com vencimento mais antigo. Se dois projetos venceram na mesma data, Kirime escolhe a ordem.
 - A Agenda consulta esses prazos e estados. A regra de bloqueio fica em Projetos. Evitar um segundo cálculo na Agenda.
 - **Início definido** — prazo em 22/12, bloqueio parcial a partir de 23/12 às 00h locais. O dia de backlog já tem bloqueio. Dia 24 é o limite previsto para resolução. O código usa “atraso crítico” a partir do dia 25, classificação a confirmar. O bloqueio persiste até a resolução. Missão atrasada isoladamente não bloqueia.
@@ -146,7 +147,7 @@ As metas semanais ajudam o usuário a decidir por onde começar e a reduzir a pr
 | Categoria | O que falta |
 | --- | --- |
 | Agenda | Implementar semana de domingo a sábado, CLT, exceções, compromissos, revisão e metas. Incluir “Semana livre”, compromissos imprevistos e somente feriados nacionais |
-| Histórico e Sessões | Corrigir data local. Incluir a sessão ativa também na contagem do Histórico. Implementar o desconto da suspensão e da hibernação e o encerramento pelo portal. Definir bloqueio durante o foco e preservação dos tempos após exclusão |
+| Histórico e Sessões | Corrigir data local. Incluir a sessão ativa também na contagem do Histórico. Implementar o desconto da suspensão e da hibernação e o encerramento pelo portal. Validar a prioridade obrigatória na sessão seguinte. Definir a preservação dos tempos após exclusão |
 | Progresso | Rever nomes dos painéis e filtros ainda provisórios |
 | Projetos | Integrar primeira missão ao cadastro. Impedir a exclusão da última missão e validar os prazos vinculados. Decidir início de foco em missão sem etapas, reabertura do projeto e classificação após o limite |
 | Foco | Meta discreta junto ao relógio central, sem interrupção. Validar silêncio no Windows e navegador. Se o silêncio externo falhar, o foco continua. Confirmar tolerância de recuperação e remoção de Tipo de Foco |
