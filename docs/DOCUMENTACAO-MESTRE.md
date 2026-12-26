@@ -78,7 +78,8 @@ Validar os 42 pares direcionais entre Casas, a entrada, a saída de cada Casa e 
 - Com todas as pendências concluídas, o projeto é concluído automaticamente e sai da lista ativa. A Visão Geral mostra apenas pendências. Totais de conclusões ficam no Histórico.
 - Mostrar percentual apenas em itens pendentes ou ainda não iniciados. Para um item finalizado, mostrar “Concluído”.
 - Consultar e reabrir missões concluídas pelo Histórico. A reabertura exige justificativa. Reabrir um projeto concluído antes de cadastrar nova missão nele.
-- Cancelar ou excluir um projeto exige justificativa. A exclusão abrange as missões vinculadas. Manter um registro separado de cancelamentos e exclusões dentro do Histórico, sem somá-los à produtividade concluída.
+- Cancelar ou excluir um projeto exige justificativa. A exclusão abrange as missões vinculadas. Manter um registro separado de cancelamentos e exclusões dentro do Histórico, sem contar os itens excluídos como concluídos.
+- **Tempo de foco após exclusão (25/12/2026).** Ao excluir um projeto, preservar no Histórico as sessões e os trechos das missões vinculadas. As horas dedicadas continuam nos totais de foco dos dias em que foram registradas.
 
 ### Prazos e backlog
 
@@ -147,7 +148,7 @@ As metas semanais ajudam o usuário a decidir por onde começar e a reduzir a pr
 | Categoria | O que falta |
 | --- | --- |
 | Agenda | Implementar semana de domingo a sábado, CLT, exceções, compromissos, revisão e metas. Incluir “Semana livre”, compromissos imprevistos e somente feriados nacionais |
-| Histórico e Sessões | Corrigir data local. Incluir a sessão ativa também na contagem do Histórico. Implementar o desconto da suspensão e da hibernação e o encerramento pelo portal. Validar a prioridade obrigatória na sessão seguinte. Definir a preservação dos tempos após exclusão |
+| Histórico e Sessões | Corrigir data local. Incluir a sessão ativa também na contagem do Histórico. Implementar o desconto da suspensão e da hibernação e o encerramento pelo portal. Validar a prioridade obrigatória na sessão seguinte. |
 | Progresso | Rever nomes dos painéis e filtros ainda provisórios |
 | Projetos | Integrar primeira missão ao cadastro. Impedir a exclusão da última missão e validar os prazos vinculados. Decidir início de foco em missão sem etapas, reabertura do projeto e classificação após o limite |
 | Foco | Meta discreta junto ao relógio central, sem interrupção. Validar silêncio no Windows e navegador. Se o silêncio externo falhar, o foco continua. Confirmar tolerância de recuperação e remoção de Tipo de Foco |
