@@ -6,6 +6,8 @@ Revisão de 25/12/2026 · [README técnico](../README.md) · [Issues](https://gi
 
 **Retomada posterior — Agenda.** A semana começa no domingo e termina no sábado. Domingo é o dia de analisar os resultados da semana anterior e organizar a semana que começa. A revisão automática compara as horas planejadas e realizadas. O usuário define novas metas e dias livres a cada domingo.
 
+**Implementação em revisão.** A [consolidação de 25/12](consolidacao-2026-12-25.md) implementa na branch `feat/consolidacao-decisoes-25-12`, ainda não integrada, os itens de Projetos, Histórico, Sessões e Agenda listados abaixo como pendentes. As tabelas desta página descrevem o que está na `main`.
+
 ## Como retomar o trabalho
 
 1. Leia a seção do módulo e as regras dos módulos dos quais ele depende. Confira as pendências antes de propor o próximo ponto.

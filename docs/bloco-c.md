@@ -24,6 +24,8 @@
 
 ## Decisões aprovadas após o PR #43
 
+Implementadas na [consolidação de 25/12](consolidacao-2026-12-25.md), ainda não integrada. As frases sobre o "PR #43" abaixo descrevem a `main`. A validação física da hibernação continua pendente.
+
 - **Atraso durante o foco (25/12/2026).** A sessão em curso continua até o encerramento normal. Ao iniciar a próxima, consultar o bloqueio de Projetos. Se ele persistir, a próxima sessão deve ser dedicada ao projeto com vencimento mais antigo. Em empate, Kirime escolhe o projeto. O início continua manual.
 - Para o mesmo período, Sessões e Histórico devem contar todas as sessões, inclusive as interrompidas e a que está em andamento. Uma troca de missão cria outro trecho da mesma sessão. Encerrar essa sessão mantém a contagem. No PR #43, o Histórico ainda exclui a sessão ativa.
 - Ao sair pelo portal, salvar e encerrar a sessão ativa uma única vez. O aplicativo permanece aberto na tela externa. O PR #43 ainda mantém a sessão ativa nesse percurso.
@@ -50,4 +52,4 @@ Aviso visual de meta atingida, pausa, sessão livre, criação rápida de projet
 
 ## Testes
 
-`npm run test:logic` (regras) e `npm run test:bloco-c` (aplicativo real: início, navegação, janela minimizada, troca, cadastro rápido, queda forçada, restauração, fechamento, calendário e meia-noite). O desligamento do Windows e a suspensão não são testados.
+`npm run test:logic` (regras) e `npm run test:bloco-c` (aplicativo real: início, navegação, janela minimizada, troca, cadastro rápido, queda forçada, restauração, fechamento, calendário e meia-noite). `npm run test:consolidacao` cobre suspensão e retomada (eventos emitidos pelo teste, sem suspender o computador), minimização, saída pelo portal e contagem. O desligamento e a hibernação reais do Windows não são testados.
