@@ -28,11 +28,11 @@ Um aplicativo empacotado registra-se sozinho. O Windows decide a ordem de iníci
 
 ## Comportamentos do PR #43
 
-A [Documentação Mestre](DOCUMENTACAO-MESTRE.md) distingue as regras aprovadas das escolhas de implementação. O bloqueio por projeto começa à meia-noite local do dia seguinte ao vencimento. A classificação de atraso crítico ainda aguarda confirmação.
+A [Documentação Mestre](DOCUMENTACAO-MESTRE.md) reúne as decisões de produto. Esta seção descreve a versão integrada pelo PR #43. As regras aprovadas em 26/12/2026 prevalecem onde houver divergência.
 
 1. **Bloqueio só por atraso de projeto.** Missão vencida é apenas destacada.
 2. **Sem tolerância de backlog em missões**: passado o prazo, "Prazo vencido".
-3. Projeto: 1º dia após o prazo é backlog e inicia o bloqueio; 2º é atraso; do 3º em diante, atraso crítico.
+3. O PR #43 separava backlog, atraso e atraso crítico em dias sucessivos. Essa classificação foi descartada em 26/12/2026.
 4. O bloqueio só termina com o projeto concluído ou excluído. Reagendar não o remove.
 5. Durante um bloqueio, reabrir uma missão concluída só é permitido no projeto autorizado. Reabrir um projeto para cadastrar nova missão é permitido (preparação).
 6. Uma missão inicia quando qualquer etapa sai de "Não iniciada", inclusive por salto.
@@ -48,9 +48,22 @@ A [Documentação Mestre](DOCUMENTACAO-MESTRE.md) distingue as regras aprovadas 
 - A distribuição personalizada dos pesos das etapas foi aprovada. A soma deve ser 100% por missão, como no PR #43.
 - Excluir uma missão exige justificativa. A última missão de um projeto não pode ser excluída individualmente, mesmo com justificativa. A exclusão do projeto continua abrangendo suas missões.
 - O prazo da missão deve ser anterior ou igual ao do projeto. Se o projeto vence no dia 22, o dia 22 é válido e o dia 23 é inválido.
+- **Fundação.** Para desenvolvimento, reservar 5 pontos do projeto ao conjunto repositório Git criado e Documentação Mestre elaborada. Registrar a conclusão no Histórico. Os 95 pontos restantes correspondem à média ponderada das missões. Preservar os pesos personalizados das etapas. Estudos dispensam Fundação.
+- **Missão sem etapas.** Permitir iniciar ou trocar o foco para ela. Manter 0% até haver progresso nas etapas, independentemente das horas registradas.
+- **Backlog.** O bloqueio parcial começa às 00h locais do único dia de backlog e persiste até a resolução. Respeitar o vencimento mais antigo e a escolha manual em empate. Consultar a [regra de continuidade e restauração](bloco-c.md) antes de aplicar o bloqueio a uma sessão.
+
+### Casos de aceite de 26/12/2026
+
+| Cenário | Resultado esperado |
+| --- | --- |
+| Só o repositório foi criado e as missões estão em 0% | Projeto em 0% |
+| Fundação concluída e média ponderada das missões em 60% | Projeto em 62% |
+| Uma hora dedicada a uma missão sem etapas | Uma hora no Histórico e missão em 0% |
+| Projeto vence dia 22 e continua pendente | Dia 23 é o único dia de backlog. Dia 24 mantém o bloqueio sem nova classificação ou penalidade |
 
 ## Pendências após a integração
 
+- **Adequação.** Validar a Fundação e a retirada dos níveis de atraso posteriores ao dia de backlog.
 - **Validações.** Bloquear a exclusão individual da última missão e validar os prazos no cadastro e na edição de missões e projetos, inclusive no cadastro rápido.
 - **Cadastro de projeto.** Implementar a primeira missão obrigatória no cadastro. Preservar os registros antigos e os estados “Sem missões” e “Sem etapas”.
 
