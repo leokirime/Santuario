@@ -24,6 +24,7 @@
 
 ## Decisões aprovadas após o PR #43
 
+- **Atraso durante o foco (25/12/2026).** A sessão em curso continua até o encerramento normal. Ao iniciar a próxima, consultar o bloqueio de Projetos. Se ele persistir, a próxima sessão deve ser dedicada ao projeto com vencimento mais antigo. Em empate, Kirime escolhe o projeto. O início continua manual.
 - Para o mesmo período, Sessões e Histórico devem contar todas as sessões, inclusive as interrompidas e a que está em andamento. Uma troca de missão cria outro trecho da mesma sessão. Encerrar essa sessão mantém a contagem. No PR #43, o Histórico ainda exclui a sessão ativa.
 - Ao sair pelo portal, salvar e encerrar a sessão ativa uma única vez. O aplicativo permanece aberto na tela externa. O PR #43 ainda mantém a sessão ativa nesse percurso.
 - Ao suspender ou hibernar o computador, descontar o intervalo e retomar automaticamente a mesma sessão ao voltar. O PR #43 ainda soma esse intervalo. Minimizar ou navegar entre Casas mantém a contagem.
@@ -32,8 +33,8 @@
 ## Interpretações adotadas (a confirmar pelo proprietário)
 
 1. O aplicativo não tem botão separado para encerrar a sessão.
-2. Durante um bloqueio por atraso, só se inicia ou troca para missão do projeto autorizado. O cadastro rápido continua liberado.
-3. Um bloqueio que começa no meio da sessão não para o cronômetro, e restaurar uma sessão de projeto agora bloqueado é permitido.
+2. O PR #43 também restringe a troca manual de missão durante a sessão ao projeto autorizado e mantém o cadastro rápido liberado. Conferir essa restrição separadamente da regra de início da próxima sessão.
+3. O PR #43 permite restaurar uma sessão de projeto agora bloqueado.
 4. Excluir missão ou projeto **mantém o tempo registrado** nas sessões.
 5. Só missões pendentes de projetos ativos podem ser escolhidas; etapas de qualquer status.
 6. O cadastro rápido aceita missão sem etapas (regra do Bloco B), mas é preciso ter ao menos uma para passar a ela.
