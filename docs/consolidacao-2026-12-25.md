@@ -1,6 +1,6 @@
 # Santuário | Consolidação funcional das decisões de 25/12/2026
 
-Registro da rodada feita na branch `feat/consolidacao-decisoes-25-12`, criada a partir do [PR #44](https://github.com/leokirime/Santuario/pull/44) (ainda aberto) com a documentação da `main`. Nada foi publicado: os commits são locais. A [Documentação Mestre](DOCUMENTACAO-MESTRE.md) continua sendo a referência das regras.
+Registro da rodada feita na branch `feat/consolidacao-decisoes-25-12`, criada a partir do [PR #44](https://github.com/leokirime/Santuario/pull/44) (ainda aberto) com a documentação da `main`, em revisão no [PR #45](https://github.com/leokirime/Santuario/pull/45), em rascunho. A [Documentação Mestre](DOCUMENTACAO-MESTRE.md) continua sendo a referência das regras. As decisões de 26/12 não foram implementadas: ver [divergências](divergencias-2026-12-26.md).
 
 ## Implementado
 
@@ -40,24 +40,24 @@ Pesos personalizados com soma de 100%; percentuais por estado (0, 20, 40, 60, 80
 
 ## Testado
 
-Rodada completa em 26/12/2026, no commit `b564190` (o código não mudou depois):
+Em 26/12/2026. O código do aplicativo é o mesmo nas duas rodadas; a segunda veio depois da correção do Bloco C.
 
 | Suíte | Resultado |
 | --- | --- |
 | `typecheck`, `build` | Passaram |
-| `test:logic` | 104 de 104 |
+| `test:logic` | 108 de 108 |
 | `test:bloco-b` | 4 de 4 |
-| `test:bloco-c` | 4 de 4, na terceira execução (ver abaixo) |
+| `test:bloco-c` | 6 de 6, duas vezes, à 01h |
 | `test:agenda` | 4 de 4 |
 | `test:consolidacao` | 1 de 1 |
 | `test:regression` | 14 de 14 |
-| `test:cold-start` | 10 de 10 |
-| `test:cycles` | 20 de 20 |
 | `test:cleanup` | 3 de 3 |
-| `test:janela` | 26 de 26 |
-| `test:travessias` | 18 de 18 |
+| `test:cold-start` (só na primeira) | 10 de 10 |
+| `test:cycles` (só na primeira) | 20 de 20 |
+| `test:janela` (só na primeira) | 26 de 26 |
+| `test:travessias` (só na primeira) | 18 de 18 |
 
-**`test:bloco-c` perto da meia-noite.** Às 00h40 e às 01h01, C3 e C4 falharam. O teste recua em até 90 minutos a sessão da primeira partida para simular uma queda; logo depois da meia-noite esses trechos caem no dia anterior, e C3 espera vê-los no dia atual. C4 falha em cadeia, porque depende do fim de C3. A terceira execução, com `TZ=Asia/Tokyo` (13h no teste), passou sem mudar o teste nem o aplicativo. A limitação do teste continua.
+**`test:bloco-c` e a meia-noite.** Na primeira rodada, C3 e C4 falharam às 00h40 e às 01h01: a preparação recuava a sessão em até 90 minutos a partir do relógio real, e os trechos caíam no dia anterior. A suíte passou a controlar o relógio do teste, do processo principal e da janela (`tests/e2e/relogio.cjs`, sem gancho no aplicativo), começando sempre ao meio-dia. C5 e C6 atravessam a meia-noite de propósito e conferem a divisão no Histórico.
 
 Suítes novas: `npm run test:agenda` e `npm run test:consolidacao`; regras em `tests/unit/decisoes.test.mjs` e `tests/unit/agenda.test.mjs`.
 
@@ -74,8 +74,8 @@ As regras acima foram decididas por Kirime em 25/12/2026. **A implementação ai
 3. **Antecipação e missões concluídas.** Hoje elas também impedem a antecipação; para mudar o prazo delas é preciso reabri-las.
 4. **Folgas, férias e compromissos futuros.** Só a semana atual pode ser editada, porque a navegação entre semanas não existe.
 5. **Metas.** Confirmadas uma única vez, só no domingo. Confirmar se quem não definiu no domingo pode fazê-lo depois.
-6. **Sessão iniciada antes do atraso.** Continua normalmente, mas a troca de atividade e a mudança de status em projeto não autorizado seguem bloqueadas, como antes.
-7. Permanecem: início de foco em missão sem etapas, classificação após o limite, controle definitivo de saída e isolamento de notificações.
+6. **Sessão iniciada antes do atraso.** A troca restrita ao projeto prioritário foi confirmada em 26/12. Falta dizer se a mudança de status de etapa em projeto não autorizado também segue bloqueada, como hoje.
+7. Foco em missão sem etapas, classificação após o limite e telas com o controle de saída foram decididos em 26/12 e aguardam implementação. O isolamento de notificações externas segue em validação.
 
 ## Pendente de validação técnica
 
