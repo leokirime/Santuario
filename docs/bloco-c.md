@@ -24,27 +24,39 @@
 
 ## Decisões aprovadas após o PR #43
 
-Implementadas na [consolidação de 25/12](consolidacao-2026-12-25.md), ainda não integrada. As frases sobre o "PR #43" abaixo descrevem a `main`. A validação física da hibernação continua pendente.
+**Estado.** A [consolidação de 25/12](consolidacao-2026-12-25.md), em revisão, implementa a contagem igual em Sessões e Histórico, o desconto da suspensão e da hibernação e o encerramento pelo portal. Missão sem etapas, estudos e relógio de chamas não estão implementados; ver [o levantamento](divergencias-2026-12-26.md). As frases sobre o "PR #43" abaixo descrevem o comportamento anterior. A validação física da hibernação continua pendente.
 
-- **Atraso durante o foco (25/12/2026).** A sessão em curso continua até o encerramento normal. Ao iniciar a próxima, consultar o bloqueio de Projetos. Se ele persistir, a próxima sessão deve ser dedicada ao projeto com vencimento mais antigo. Em empate, Kirime escolhe o projeto. O início continua manual.
+- **Bloqueio e recuperação (26/12/2026).** Preservar a atividade e o cronômetro se surgir atraso. Durante o bloqueio, a próxima troca manual ou nova sessão só permite uma missão do projeto prioritário. Resolver primeiro o vencimento mais antigo. Em empate, Kirime escolhe. O início continua manual.
+- **Falha inesperada.** Oferecer “Restaurar sessão” mesmo se outro projeto entrou em atraso. Recuperar a atividade e os dados salvos na mesma sessão, descontando o período desligado. A próxima troca ou nova sessão volta a consultar o bloqueio.
+- **Missões e estudos.** Permitir foco na missão sem etapa e, no caso de estudos, diretamente no assunto. A troca confirmada entre ambos inicia um trecho sem reiniciar o relógio. Registrar o assunto, o subtítulo opcional, a duração planejada e o tempo realizado. Salvar automaticamente o resumo opcional, editável durante o estudo, ao encerrar e posteriormente pelo Histórico. Permitir reutilizar ou cadastrar assuntos e subtítulos dentro de Sessões. A meta de estudos é única por semana.
+- **Relógio.** Seguir a [referência de doze chamas](DOCUMENTACAO-MESTRE.md#relógio-zodiacal). Animar somente o fogo. Manter a estrutura e o mostrador imóveis.
 - Para o mesmo período, Sessões e Histórico devem contar todas as sessões, inclusive as interrompidas e a que está em andamento. Uma troca de missão cria outro trecho da mesma sessão. Encerrar essa sessão mantém a contagem. No PR #43, o Histórico ainda exclui a sessão ativa.
-- Ao sair pelo portal, salvar e encerrar a sessão ativa uma única vez. O aplicativo permanece aberto na tela externa. O PR #43 ainda mantém a sessão ativa nesse percurso.
+- Ao sair pelo portal, salvar e encerrar a sessão ativa uma única vez. O aplicativo permanece aberto na tela externa. O PR #43 ainda mantém a sessão ativa nesse percurso. O botão de produção foi aprovado apenas para Visão Geral e Configurações.
 - Ao suspender ou hibernar o computador, descontar o intervalo e retomar automaticamente a mesma sessão ao voltar. O PR #43 ainda soma esse intervalo. Minimizar ou navegar entre Casas mantém a contagem.
 - Validar os dois fluxos no Windows. Verificar o tempo efetivo no Histórico, a ausência de trechos duplicados e a reentrada sem restauração indevida.
-
 - **Exclusão de projeto (25/12/2026).** Preservar as sessões e seus trechos no Histórico. Se o usuário dedicou 5 h ao projeto, as mesmas 5 h continuam nos totais de foco depois da exclusão.
+
+## Casos de aceite de 26/12/2026
+
+Os exemplos orientam testes futuros. Não representam resultados de execução.
+
+| Cenário | Resultado esperado |
+| --- | --- |
+| 20 min de contrato, 30 de estudo e 10 de contrato | Uma sessão e três trechos. Total de 60 min, com 30 min na meta de estudos |
+| Estudo com assunto e tempo, sem subtítulo nem resumo | Início permitido. O resumo pode ser escrito posteriormente e consultado ao reabrir o registro |
+| Bloqueio surge durante o foco e ocorre queda inesperada | Restaurar a atividade salva sem somar o tempo desligado. Restringir a próxima troca ao projeto prioritário |
+| Meta atingida e mais 90 min de foco | Zero chamas na meta, uma e meia após 90 min de excedente. Uma única sessão contínua |
+| Sair pela Visão Geral ou Configurações | Gravar uma vez, encerrar a sessão e retornar ao portal. Reentrar sem oferecer restauração indevida |
 
 ## Interpretações adotadas (a confirmar pelo proprietário)
 
 1. O aplicativo não tem botão separado para encerrar a sessão.
-2. O PR #43 também restringe a troca manual de missão durante a sessão ao projeto autorizado e mantém o cadastro rápido liberado. Conferir essa restrição separadamente da regra de início da próxima sessão.
-3. O PR #43 permite restaurar uma sessão de projeto agora bloqueado.
-4. A exclusão individual de uma missão também preserva o tempo registrado no código atual.
-5. Só missões pendentes de projetos ativos podem ser escolhidas; etapas de qualquer status.
-6. O cadastro rápido aceita missão sem etapas (regra do Bloco B), mas é preciso ter ao menos uma para passar a ela.
-7. "Não restaurar" mantém o tempo salvo, marcado como interrompido.
-8. Os botões 25, 50 e 90 apenas preenchem o campo de minutos; nenhuma duração vem escolhida.
-9. O seletor provisório "Tipo de Foco" foi retirado do painel "Nova Sessão".
+2. O cadastro rápido continua liberado durante um bloqueio no PR #43.
+3. A exclusão individual de uma missão também preserva o tempo registrado no código atual.
+4. Só missões pendentes de projetos ativos podem ser escolhidas; etapas de qualquer status.
+5. "Não restaurar" mantém o tempo salvo, marcado como interrompido.
+6. Os botões 25, 50 e 90 apenas preenchem o campo de minutos; nenhuma duração vem escolhida.
+7. O seletor provisório "Tipo de Foco" foi retirado do painel "Nova Sessão".
 
 ## Fora deste bloco
 
