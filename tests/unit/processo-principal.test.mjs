@@ -66,3 +66,12 @@ test('sinal de vida: só para a sessão aberta desta execução; arquivo ilegív
   writeFileSync(path.join(pasta, 'sessao-batimento.json'), '{')
   assert.equal(lerBatimento(pasta), null)
 }))
+
+test('gravação não substitui versão futura nem a reserva em disco', comPasta((pasta) => {
+  gravarDados(pasta, v(1))
+  gravarDados(pasta, v(2))
+  const futuro = '{"versao":2,"novosDados":[1,2,3]}'
+  writeFileSync(path.join(pasta, 'dados.json'), futuro)
+  assert.throws(() => gravarDados(pasta, v(3)), /versão desconhecida/)
+  assert.deepEqual(lerDados(pasta), { principal: futuro, reserva: v(1) })
+}))
