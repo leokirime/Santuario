@@ -20,9 +20,10 @@ const meiaNoite = new Date()
 meiaNoite.setHours(0, 0, 0, 0)
 meiaNoite.setDate(meiaNoite.getDate() - 1)
 const antes = new Date()
-let inicial = c.criarProjeto(dadosIniciais(), { nome: 'Templo', prazo: emDias(40) }, antes)
+const primeira = { nome: 'Contrato', prioridade: 0, prazo: emDias(30) }
+let inicial = c.criarProjeto(dadosIniciais(), { nome: 'Templo', prazo: emDias(40), missao: primeira }, antes)
 for (const [missao, etapa] of [['Contrato', 'Redação'], ['Concept', 'Desenho']]) {
-  inicial = c.criarMissao(inicial, inicial.projetos[0].id, { nome: missao, prioridade: 0, prazo: emDias(30) }, antes)
+  if (missao !== primeira.nome) inicial = c.criarMissao(inicial, inicial.projetos[0].id, { nome: missao, prioridade: 0, prazo: emDias(30) }, antes)
   inicial = c.definirEtapas(inicial, inicial.projetos[0].missoes.at(-1).id, [{ nome: etapa, peso: 100, prioridade: 0 }], antes)
 }
 const [projeto] = inicial.projetos
