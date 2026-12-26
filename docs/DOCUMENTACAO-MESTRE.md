@@ -21,7 +21,7 @@ Revisão de 25/12/2026 · [README técnico](../README.md) · [Issues](https://gi
 | Bloco A | Integrado | [#41](https://github.com/leokirime/Santuario/pull/41) · `688f22e` · estrutura visual, navegação e perfil único |
 | Escopo das telas | Documentado | [#42](https://github.com/leokirime/Santuario/pull/42) · `b0e5678` · sete telas |
 | [Bloco B](bloco-b.md) | Integrado no #43 | Projetos, missões, etapas, prioridades e backlog. Cadastro inicial pendente. Pesos personalizados confirmados |
-| [Bloco C](bloco-c.md) | Integrado no #43 | Sessões, trechos, recuperação e calendário do Histórico. Conferir os critérios de contagem |
+| [Bloco C](bloco-c.md) | Integrado no #43 | Sessões, trechos, recuperação e calendário do Histórico. Unificar a contagem das duas telas conforme a regra aprovada |
 | [Tela Infinita](TELA-INFINITA.md) | Integrada no #43 | [Testes de janela](tela-infinita-implementacao.md). Aprovação visual parcial |
 | Agenda, Configurações e isolamento | Parciais | Agenda já mostra prazos. Configurações ainda é estrutura visual. Silenciamento externo pendente |
 | Portal externo | Motor e saída da Casa atual integrados | A saída continua acessível por teste até o controle lateral definitivo |
@@ -66,7 +66,7 @@ Validar os 42 pares direcionais entre Casas, a entrada, a saída de cada Casa e 
 
 ### Vínculos e progresso aprovados
 
-- Toda missão pertence a um projeto existente. Cada etapa pertence à sua missão. O cadastro rápido respeita o mesmo vínculo. **Decisão do questionário** — exigir a primeira missão no cadastro de um projeto. O código integrado ainda permite projeto vazio. Para conjuntos vazios, mostrar “Sem missões” ou “Sem etapas”, sem conclusão automática. Excluir uma missão exige justificativa. A condição para excluir a última missão ainda precisa ser confirmada.
+- Toda missão pertence a um projeto existente. Cada etapa pertence à sua missão. O cadastro rápido respeita o mesmo vínculo. **Decisão do questionário** — exigir a primeira missão no cadastro de um projeto. O código integrado ainda permite projeto vazio. Para conjuntos vazios, mostrar “Sem missões” ou “Sem etapas”, sem conclusão automática. Excluir uma missão exige justificativa. Enquanto o projeto existir, impedir a exclusão da última missão, mesmo com justificativa.
 - O usuário atualiza o estado das etapas. A sequência é **Não iniciada → Em planejamento → Em desenvolvimento → Review → Implementação → Concluída**. Review concentra a revisão e os ajustes de QA.
 - A passagem para planejamento marca o início. Pular estados exige justificativa. Uma regressão motivada por Review recalcula o progresso e gera uma observação automática. O comentário adicional é opcional.
 - A prioridade vai de **0** (mais alta) a **5** (mais baixa) e ordena o trabalho. Documentação tem prioridade 0. Em empate, Kirime ajusta a ordem manualmente.
@@ -82,7 +82,7 @@ Validar os 42 pares direcionais entre Casas, a entrada, a saída de cada Casa e 
 
 ### Prazos e backlog
 
-- Projetos e missões têm prazos obrigatórios. Alterar a data exige justificativa. A prorrogação por si só não libera um bloqueio ativo.
+- Projetos e missões têm prazos obrigatórios. No cadastro e nas alterações de prazo, a missão deve vencer até a data de entrega do projeto, inclusive. Alterar a data exige justificativa. A prorrogação por si só não libera um bloqueio ativo.
 - O bloqueio por atraso se aplica a projetos. Há um dia de tolerância de backlog. Durante o bloqueio, novos projetos podem ser cadastrados e planejados. O desenvolvimento deles aguarda a resolução da pendência. As demais áreas seguem disponíveis.
 - Resolver primeiro o projeto com vencimento mais antigo. Se dois projetos venceram na mesma data, Kirime escolhe a ordem.
 - A Agenda consulta esses prazos e estados. A regra de bloqueio fica em Projetos. Evitar um segundo cálculo na Agenda.
@@ -100,7 +100,7 @@ Validar os 42 pares direcionais entre Casas, a entrada, a saída de cada Casa e 
 
 ### Leitura dos resultados
 
-Exibir a missão e a etapa atuais junto ao relógio. Consolidar o tempo por dia e missão. No calendário mensal do Histórico, mostrar o total diário. Ao abrir um dia, permitir consultar as missões, a quantidade de sessões e os trechos em ordem cronológica. Preservar a distinção entre tempo planejado e realizado, inclusive quando a meta for ultrapassada.
+Exibir a missão e a etapa atuais junto ao relógio. Consolidar o tempo por dia e missão. Para o mesmo período, Sessões e Histórico devem contar todas as sessões, inclusive as interrompidas e a que estiver em andamento. Contar cada sessão uma vez, independentemente do número de trechos. No calendário mensal do Histórico, mostrar o total diário. Ao abrir um dia, permitir consultar as missões, a quantidade de sessões e os trechos em ordem cronológica. Preservar a distinção entre tempo planejado e realizado, inclusive quando a meta for ultrapassada.
 
 **Exemplo de conferência.** Em uma sessão de 60 minutos, Kirime trabalha 20 minutos em um contrato, 15 em um concept e mais 25 no contrato. O relógio marca 60 minutos. O Histórico registra 45 minutos de contrato e 15 de concept em três trechos. Nenhuma missão muda de estado por causa do tempo.
 
@@ -117,13 +117,11 @@ O objetivo aprovado inclui silenciar distrações externas, como mensagens do Wh
 | Abertura | Visualização semanal de **domingo a sábado** |
 | Domingo | Analisar a semana encerrada no sábado e planejar a semana que começa |
 | Trabalho fixo | Bloco CLT de segunda a sexta, das 07h00 às 16h30 |
-| Feriados | Suspender apenas o bloco CLT em feriados nacionais, estaduais e municipais aplicáveis. Manter calendário local com atualização anual e consulta offline |
+| Feriados | Apenas os nacionais do Brasil liberam o horário da CLT |
 | Exceções | Folgas e férias manuais. Ponto facultativo não libera o dia automaticamente. Preservar compromissos pessoais |
 | Pessoal | Cadastrar individualmente a cada semana, sem recorrência automática. Basta nome e data, como “Academia” na quinta-feira. Sem horário obrigatório, projeto, missão, cobrança de execução ou crédito de produtividade |
 | Prazos | Exibir automaticamente os vencimentos de projetos e missões com marcadores discretos, sem pop-up. Não reservar horário nem iniciar foco |
 | Tempo realizado | Usar os registros de Sessões. Um compromisso planejado não gera tempo realizado |
-
-**Exemplo de conferência.** Se 7 de setembro cair em uma segunda-feira, omitir o bloco CLT daquele dia. Manter os compromissos pessoais e os prazos existentes. A rotina das demais segundas permanece intacta.
 
 ### Revisão e planejamento de domingo
 
@@ -131,7 +129,8 @@ As metas semanais ajudam o usuário a decidir por onde começar e a reduzir a pr
 
 1. **Revisar a semana encerrada.** Ao abrir a Agenda no domingo, mostrar automaticamente na própria tela, sem pop-up, um resumo que compara as metas da semana anterior com o tempo efetivo registrado em Sessões.
 2. **Planejar a nova semana.** No domingo, definir metas de horas diretamente por projeto, sem categorias adicionais. As metas confirmadas permanecem fixas durante a semana. Os trechos das sessões alimentam o tempo do projeto correspondente. Por exemplo, reservar 8 h para desenvolvimento e 10 h para estudos e deixar a sexta livre.
-3. **Preservar o resultado.** Se a meta de estudos era de 10 horas e o usuário estudou 7, o resumo mostra **10 h planejadas e 7 h realizadas**. A diferença não gera cobrança, penalidade, bloqueio ou entrada no backlog. Nenhuma hora é transferida automaticamente para a semana seguinte.
+3. **Semana sem metas no domingo.** A Agenda continua editável durante a semana. É possível marcar “Semana livre” e incluir compromissos imprevistos.
+4. **Preservar o resultado.** Se a meta de estudos era de 10 horas e o usuário estudou 7, o resumo mostra **10 h planejadas e 7 h realizadas**. A diferença não gera cobrança, penalidade, bloqueio ou entrada no backlog. Nenhuma hora é transferida automaticamente para a semana seguinte.
 
 ## Integrações e dependências
 
@@ -146,10 +145,10 @@ As metas semanais ajudam o usuário a decidir por onde começar e a reduzir a pr
 
 | Categoria | O que falta |
 | --- | --- |
-| Agenda | Implementar semana de domingo a sábado, CLT, exceções, compromissos, revisão e metas. Feriados nacionais, estaduais e municipais em localidade fixa. Definir município e fonte. Manter a localidade pessoal na configuração local. Confirmar planejamento fora do domingo e dia livre |
-| Histórico e Sessões | Corrigir data local. Sessões inclui a ativa e Histórico conta as não ativas, inclusive interrompidas. Implementar o desconto da suspensão e da hibernação e o encerramento pelo portal. Definir indicador comum, bloqueio durante o foco e preservação dos tempos após exclusão |
+| Agenda | Implementar semana de domingo a sábado, CLT, exceções, compromissos, revisão e metas. Incluir “Semana livre”, compromissos imprevistos e somente feriados nacionais |
+| Histórico e Sessões | Corrigir data local. Incluir a sessão ativa também na contagem do Histórico. Implementar o desconto da suspensão e da hibernação e o encerramento pelo portal. Definir bloqueio durante o foco e preservação dos tempos após exclusão |
 | Progresso | Rever nomes dos painéis e filtros ainda provisórios |
-| Projetos | Integrar primeira missão ao cadastro. Decidir exclusão da última missão, início de foco em missão sem etapas, relação de prazos, reabertura do projeto e classificação após o limite |
+| Projetos | Integrar primeira missão ao cadastro. Impedir a exclusão da última missão e validar os prazos vinculados. Decidir início de foco em missão sem etapas, reabertura do projeto e classificação após o limite |
 | Foco | Meta discreta junto ao relógio central, sem interrupção. Validar silêncio no Windows e navegador. Se o silêncio externo falhar, o foco continua. Confirmar tolerância de recuperação e remoção de Tipo de Foco |
 | Interface | Aguardar arte do controle lateral. Rever tipografia, base da sidebar, proporção do salão, contraste, sobreposição de controles e legibilidade nas telas menores. Manter a identidade dos concepts |
 | Testes | Preservar evidências de falhas intermitentes com janela oculta. A assinatura observada não prova a causa de todas as ocorrências |
