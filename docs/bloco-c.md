@@ -24,6 +24,7 @@
 
 ## Decisões aprovadas após o PR #43
 
+- Para o mesmo período, Sessões e Histórico devem contar todas as sessões, inclusive as interrompidas e a que está em andamento. Uma troca de missão cria outro trecho da mesma sessão. Encerrar essa sessão mantém a contagem. No PR #43, o Histórico ainda exclui a sessão ativa.
 - Ao sair pelo portal, salvar e encerrar a sessão ativa uma única vez. O aplicativo permanece aberto na tela externa. O PR #43 ainda mantém a sessão ativa nesse percurso.
 - Ao suspender ou hibernar o computador, descontar o intervalo e retomar automaticamente a mesma sessão ao voltar. O PR #43 ainda soma esse intervalo. Minimizar ou navegar entre Casas mantém a contagem.
 - Validar os dois fluxos no Windows. Verificar o tempo efetivo no Histórico, a ausência de trechos duplicados e a reentrada sem restauração indevida.
