@@ -22,19 +22,23 @@
 
 `dados.json` continua na versão 1 e ganhou `sessoes`, cada uma com seus trechos. Arquivos anteriores abrem com a lista vazia. Os trechos guardam os nomes de projeto, missão e etapa do momento, para o Histórico continuar legível depois de uma exclusão.
 
+## Decisões aprovadas após o PR #43
+
+- Ao sair pelo portal, salvar e encerrar a sessão ativa uma única vez. O aplicativo permanece aberto na tela externa. O PR #43 ainda mantém a sessão ativa nesse percurso.
+- Ao suspender ou hibernar o computador, descontar o intervalo e retomar automaticamente a mesma sessão ao voltar. O PR #43 ainda soma esse intervalo. Minimizar ou navegar entre Casas mantém a contagem.
+- Validar os dois fluxos no Windows. Verificar o tempo efetivo no Histórico, a ausência de trechos duplicados e a reentrada sem restauração indevida.
+
 ## Interpretações adotadas (a confirmar pelo proprietário)
 
-1. **Não há botão "Encerrar sessão"**: a especificação só define o encerramento ao fechar o ambiente.
-2. Atravessar o portal de volta à tela externa **não** encerra a sessão.
-3. **Suspensão ou hibernação** com o aplicativo aberto conta como tempo de sessão (relógio do computador).
-4. Durante um bloqueio por atraso, só se inicia ou troca para missão do projeto autorizado. O cadastro rápido continua liberado.
-5. Um bloqueio que começa no meio da sessão não para o cronômetro, e restaurar uma sessão de projeto agora bloqueado é permitido.
-6. Excluir missão ou projeto **mantém o tempo registrado** nas sessões.
-7. Só missões pendentes de projetos ativos podem ser escolhidas; etapas de qualquer status.
-8. O cadastro rápido aceita missão sem etapas (regra do Bloco B), mas é preciso ter ao menos uma para passar a ela.
-9. "Não restaurar" mantém o tempo salvo, marcado como interrompido.
-10. Os botões 25, 50 e 90 apenas preenchem o campo de minutos; nenhuma duração vem escolhida.
-11. O seletor provisório "Tipo de Foco" foi retirado do painel "Nova Sessão".
+1. O aplicativo não tem botão separado para encerrar a sessão.
+2. Durante um bloqueio por atraso, só se inicia ou troca para missão do projeto autorizado. O cadastro rápido continua liberado.
+3. Um bloqueio que começa no meio da sessão não para o cronômetro, e restaurar uma sessão de projeto agora bloqueado é permitido.
+4. Excluir missão ou projeto **mantém o tempo registrado** nas sessões.
+5. Só missões pendentes de projetos ativos podem ser escolhidas; etapas de qualquer status.
+6. O cadastro rápido aceita missão sem etapas (regra do Bloco B), mas é preciso ter ao menos uma para passar a ela.
+7. "Não restaurar" mantém o tempo salvo, marcado como interrompido.
+8. Os botões 25, 50 e 90 apenas preenchem o campo de minutos; nenhuma duração vem escolhida.
+9. O seletor provisório "Tipo de Foco" foi retirado do painel "Nova Sessão".
 
 ## Fora deste bloco
 
