@@ -1,14 +1,12 @@
 # Tela Infinita — janela imersiva do Santuário
 
-Decisão aprovada em 24/12/2026 · [Documentação mestre](DOCUMENTACAO-MESTRE.md) · Implementação e validação pendentes
+Decisão aprovada em 24/12/2026 · [Documentação mestre](DOCUMENTACAO-MESTRE.md) · Integrada pelo [PR #43](https://github.com/leokirime/Santuario/pull/43) em 25/12/2026 · Aprovação visual parcial
 
-## Posição no planejamento
+## Estado da entrega
 
-Executar agora como ajuste transversal da janela do Bloco A, sobre a versão local que contém B e C, antes da implementação funcional da Agenda. Preservar as mudanças locais ainda sem commit. A main consultada possui a base visual e não contém o trabalho local relatado de sessões. A regressão intermitente de janela oculta continua sendo uma pendência antes da próxima entrega funcional.
+A janela sem moldura foi integrada à main com os Blocos B e C e as travessias. O [registro técnico](tela-infinita-implementacao.md) descreve a implementação e os testes. A bateria local da janela passou em 26 de 26 verificações na rodada final relatada.
 
-1. Identificar o estado local de B/C, registrar a linha de base e isolar os testes de dados pessoais.
-2. Implementar a janela, a comunicação e os controles globais. Integrar com os estados existentes de travessia e fechamento.
-3. Validar o aplicativo de produção no Windows, registrar evidências e atualizar a documentação local. Distinguir implementação local, testes realizados e integração na main.
+Faltam a revisão visual de Kirime e os testes com escalas nativas do Windows, vários monitores, barra de tarefas e encaixe de janelas. Em janelas 16:9 menores que 1600 × 900, conferir a sobreposição de até 10 px sobre botões. A causa da ocultação intermitente da janela nos testes segue em investigação.
 
 ## Comportamento aprovado
 
