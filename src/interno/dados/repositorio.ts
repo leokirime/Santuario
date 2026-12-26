@@ -1,7 +1,7 @@
 // Dados em memória e no disco, num único lugar para toda a execução: as gravações são enfileiradas
 // e o fechamento do aplicativo usa a mesma fila das telas. O estado só muda depois de gravado.
 import { avaliar } from '../../dominio/bloqueio.ts'
-import { interpretarDados } from '../../dominio/persistencia.ts'
+import { carregarDados } from '../../dominio/persistencia.ts'
 import { encerrarAoFechar, type Batimento } from '../../dominio/sessoes.ts'
 import type { Dados } from '../../dominio/tipos.ts'
 import type { Comando } from './contexto.ts'
@@ -54,13 +54,7 @@ async function ler(): Promise<Dados> {
   const ponte = window.santuario
   if (!ponte) throw new Error('O armazenamento local não está disponível.')
   const { principal, reserva } = await ponte.carregar()
-  try {
-    return interpretarDados(principal ?? reserva)
-  } catch (erro) {
-    // Principal ilegível: usa a cópia de segurança, se houver uma legível.
-    if (principal !== null && reserva !== null) return interpretarDados(reserva)
-    throw erro
-  }
+  return carregarDados(principal, reserva)
 }
 
 export function carregar(): Promise<void> {
