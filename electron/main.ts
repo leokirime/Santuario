@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, net, protocol, session, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, ipcMain, net, powerMonitor, protocol, session, type IpcMainInvokeEvent } from 'electron'
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { uptime } from 'node:os'
@@ -107,6 +107,23 @@ function acompanharFechamento(janela: BrowserWindow) {
   janela.webContents.on('render-process-gone', () => (interfaceTravada = true))
 }
 
+/**
+ * Suspensão ou hibernação: avisa a interface do intervalo, para que ele saia da sessão de foco.
+ * Minimizar, perder o foco ou bloquear a tela não passam por aqui e continuam contando.
+ */
+function acompanharSuspensao(janela: BrowserWindow) {
+  let dormiuEm: number | null = null
+  powerMonitor.on('suspend', () => {
+    dormiuEm ??= Date.now()
+    // Se o computador não voltar, a recuperação corta a sessão neste instante.
+    darSinalDeVida(app.getPath('userData'))
+  })
+  powerMonitor.on('resume', () => {
+    if (dormiuEm !== null && !janela.isDestroyed()) janela.webContents.send('app:retomada', dormiuEm, Date.now())
+    dormiuEm = null
+  })
+}
+
 function registrarPonte() {
   const pasta = app.getPath('userData')
   // Lido antes que esta execução escreva por cima.
@@ -174,6 +191,7 @@ function createWindow() {
 
   window.once('ready-to-show', () => window.show())
   acompanharFechamento(window)
+  acompanharSuspensao(window)
   // O menu fica oculto (Alt não o revela), mas seus atalhos padrão continuam valendo.
   window.setMenuBarVisibility(false)
   prepararJanela(window)

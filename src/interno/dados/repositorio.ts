@@ -2,13 +2,15 @@
 // e o fechamento do aplicativo usa a mesma fila das telas. O estado só muda depois de gravado.
 import { avaliar } from '../../dominio/bloqueio.ts'
 import { carregarDados } from '../../dominio/persistencia.ts'
-import { encerrarAoFechar, type Batimento } from '../../dominio/sessoes.ts'
+import { descontarSuspensao, encerrarAoFechar, type Batimento } from '../../dominio/sessoes.ts'
 import type { Dados } from '../../dominio/tipos.ts'
 import type { Comando } from './contexto.ts'
 
 interface Estado {
   dados: Dados | null
   erro: string | null
+  /** A última gravação falhou: nada foi publicado e o disco continua como antes. */
+  falha: string | null
   /** Identifica esta execução do aplicativo. */
   execucao: string
   /** Último sinal de vida deixado pela execução anterior. */
@@ -16,10 +18,12 @@ interface Estado {
   agora: Date
 }
 
-let estado: Estado = { dados: null, erro: null, execucao: '', batimento: null, agora: new Date() }
+let estado: Estado = { dados: null, erro: null, falha: null, execucao: '', batimento: null, agora: new Date() }
 const ouvintes = new Set<() => void>()
 let fila: Promise<unknown> = Promise.resolve()
 let carga: Promise<void> | undefined
+/** Descontos de suspensão ainda não gravados: entram antes do próximo comando que der certo. */
+let pendentes: ((dados: Dados) => Dados)[] = []
 
 function publicar(parte: Partial<Estado>) {
   estado = { ...estado, ...parte }
@@ -38,8 +42,16 @@ export function executar(comando: Comando): Promise<string | null> {
     if (!estado.dados) return 'Os dados ainda não foram carregados.'
     try {
       const agora = new Date()
-      const novo = comando(estado.dados, agora)
-      if (novo !== estado.dados) await window.santuario!.salvar(JSON.stringify(novo))
+      const aplicando = pendentes.length
+      const novo = comando(pendentes.reduce((dados, desconto) => desconto(dados), estado.dados), agora)
+      if (novo !== estado.dados) {
+        await window.santuario!.salvar(JSON.stringify(novo)).catch((e: unknown) => {
+          publicar({ falha: mensagem(e) })
+          throw e
+        })
+        publicar({ falha: null })
+      }
+      pendentes = pendentes.slice(aplicando)
       publicar({ dados: novo, agora })
       return null
     } catch (e) {
@@ -69,6 +81,15 @@ export function carregar(): Promise<void> {
   })().catch((e: unknown) => publicar({ erro: mensagem(e) }))
   return carga
 }
+
+/** Saída pelo portal: encerra e grava a sessão. Devolve a mensagem se não foi possível gravar. */
+export const encerrarSessaoAoSair = (): Promise<string | null> =>
+  estado.dados ? executar((dados, agora) => encerrarAoFechar(dados, estado.execucao, agora)) : Promise.resolve(null)
+
+window.santuario?.aoRetomar((de, ate) => {
+  pendentes.push((dados) => descontarSuspensao(dados, estado.execucao, de, ate))
+  void executar((dados) => dados)
+})
 
 // Fechamento normal: encerra a sessão desta execução; o processo principal fecha após a gravação.
 window.santuario?.aoEncerrar(() => void executar((dados, agora) => encerrarAoFechar(dados, estado.execucao, agora)))

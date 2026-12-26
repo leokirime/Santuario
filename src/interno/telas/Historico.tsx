@@ -97,7 +97,7 @@ export function Historico() {
       ) : (
         <>
           <CartaoDeIndicador icone="cronometro" rotulo="Tempo total de foco" valor={formatarDuracao(tempoTotal(dados, { execucao, batimento, agora }))} posicao={{ x: 284, y: 190, largura: 330, altura: 91 }} />
-          <CartaoDeIndicador icone="confirmado" rotulo="Sessões concluídas" valor={String(dados.sessoes.filter((s) => s.situacao !== 'ativa').length)} posicao={{ x: 636, y: 190, largura: 320, altura: 91 }} />
+          <CartaoDeIndicador icone="confirmado" rotulo="Sessões realizadas" valor={String(dados.sessoes.length)} posicao={{ x: 636, y: 190, largura: 320, altura: 91 }} />
           <CartaoDeIndicador icone="chama" rotulo="Sequência atual" tom="violeta" posicao={{ x: 977, y: 190, largura: 320, altura: 91 }} />
           <CartaoDeIndicador icone="alvo" rotulo="Taxa média de foco" tom="ouro" posicao={{ x: 1321, y: 190, largura: 320, altura: 91 }} />
 

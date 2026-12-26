@@ -8,7 +8,7 @@ const INTERVALO_DE_ATUALIZACAO = 60_000
 export function ProvedorDeDados({ children }: { children: ReactNode }) {
   // Estado do React, e não useSyncExternalStore: este redesenha na hora, antes de quem pediu a
   // gravação fechar o diálogo, que então apontaria para um item que já saiu da lista.
-  const [{ dados, erro, execucao, batimento, agora }, setEstado] = useState(lerEstado)
+  const [{ dados, erro, falha, execucao, batimento, agora }, setEstado] = useState(lerEstado)
   useEffect(() => {
     const atualizarEstado = () => setEstado(lerEstado())
     const cancelar = assinar(atualizarEstado)
@@ -30,6 +30,11 @@ export function ProvedorDeDados({ children }: { children: ReactNode }) {
   return (
     <ContextoDeDados value={dados ? { dados, agora, execucao, batimento, executar } : null}>
       {children}
+      {falha && (
+        <p className="falha-de-dados" role="alert">
+          Não foi possível gravar os dados ({falha}). A última alteração não foi salva; tente novamente.
+        </p>
+      )}
       {erro && (
         <p className="falha-de-dados" role="alert">
           Não foi possível ler os dados do Santuário ({erro}). Nada foi alterado no arquivo.
